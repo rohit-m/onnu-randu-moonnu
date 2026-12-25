@@ -162,5 +162,5 @@ TEA.push({name:'The train is leaving',learn:'Whole orders',pic:'idli',goal:6,wor
       update(dt){if(!busy&&!G.over){left-=dt/45;if(left<=0){left=1;G.bad('The guard blows his whistle! Quick!')}}},
       aim(){if(busy||G.over)return null;for(const k of it){const w=or.a[k]||0,h=cnt(k);if(h>w)return{b:6};if(h<w)return{b:it.indexOf(k)}}return sug!==or.s?{b:5}:{b:7}}}}});
 
-GAMES.push({id:'teashop',name:'The tea shop',tag:'Ten quick jobs in a roadside chaaya kada, from the long pour to the train rush.',root:262,levels:TEA,scene(){
+GAMES.push({id:'teashop',name:'Tea shop skills',tag:'Ten quick jobs in a roadside chaaya kada, from the long pour to the train rush.',root:262,levels:TEA,scene(){
   E.fit([-.2,-.2,7,7],2.6);E.begin(G2BG);room(7,7);table(1.2,1.5,4,2.4,.95);thing('tea',2,2.2,.95,46,{b:2.08});thing('vada',3.2,2.2,.95,46,{b:0.91});thing('banana',4.4,2.1,.95,46,{b:-0.17});thing('coffee',2.4,3.3,.95,46,{b:0.61});thing('dosa',4,3.3,.95,56,{b:-0.95});drawP('ammini',2.2,.8,{arms:Math.sin(E.t)>.7},90);drawP('raju',5.9,3.4,{flip:true},90);drawP('appooppan',3,5.6,{},84);drawP('chechi',5.2,5.5,{flip:true},86);palm(8.2,1.4,1.1)}});

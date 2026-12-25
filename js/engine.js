@@ -25,6 +25,7 @@ E.fit=(b,h=1.5,dt=1)=>{
   const cx=(L+R)/2-((i.l-i.r)/2)/s, cy=(T+B)/2-((i.t-i.b)/2)/s, k=E.cam,a=E.snap?1:1-Math.exp(-dt*7);
   k.s=lerp(k.s,s,a);k.x=lerp(k.x,cx,a);k.y=lerp(k.y,cy,a);E.snap=false;
 };
+E.follow=(x,y,s,dt)=>{const k=E.cam,i=E.inset,p=P(x,y,.5),a=E.snap?1:1-Math.exp(-dt*5);k.s=lerp(k.s,s,a);k.x=lerp(k.x,p[0],a);k.y=lerp(k.y,p[1]-(i.t-i.b)/2/s,a);E.snap=false};
 E.begin=bg=>{c.setTransform(E.dpr,0,0,E.dpr,0,0);c.globalAlpha=1;const mat=MATS[bg];if(!mat){c.fillStyle=bg;c.fillRect(0,0,E.W,E.H)}
   const k=E.cam,q=E.shakeT>0?Math.sin(E.t*70)*E.shakeT*14:0;c.setTransform(E.dpr*k.s,0,0,E.dpr*k.s,E.dpr*(E.W/2-k.x*k.s+q),E.dpr*(E.H/2-k.y*k.s));if(mat){const x=k.x-E.W/2/k.s-20,y=k.y-E.H/2/k.s-2,w=E.W/k.s+40,h=E.H/k.s+4,f=-(E.flow||0);c.fillStyle=pattern(mat,f);c.fillRect(x,y,w,h);if(mat==='water'||mat==='nwater'){c.globalAlpha=mat==='water'?.5:.22;c.fillStyle=pattern('glint',f+E.t*.16,E.t*.07);c.fillRect(x,y,w,h);c.globalAlpha*=.6;c.fillStyle=pattern('glint',f-E.t*.11+1.7,2.3-E.t*.05,1.6);c.fillRect(x,y,w,h);c.globalAlpha=1}}E.q.length=0;E.over.length=0;E.sh.length=0};
 E.flow=0;

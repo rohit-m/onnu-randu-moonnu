@@ -5,6 +5,7 @@ from sdf import *
 from chars import *
 from icons import I
 from props import P
+import kada
 t0=time.time();F={} # name:(img,ox,oy,scale: px per 100-unit box unit or per game px)
 def put(n,m,S,k,**o):i,ox,oy=m.render(S=S,**o);F[n]=(i,ox,oy,k)
 TAU=6.28318
@@ -16,6 +17,12 @@ for n,d in PEOPLE.items():
 d=PEOPLE['ammu']
 put('p_ammu_sit',person(d,sit=1),SP,k);put('p_ammu_sitarms',person(d,sit=1,arms=1),SP,k);put('p_ammu_sitr',person(d,sit=1,yaw=-45),SP,k);put('p_ammu_sitb',person(d,sit=1,yaw=-135),SP,k);put('p_ammu_bidle',person(d,yaw=-135),SP,k)
 for i in range(6):put(f'p_ammu_b{i}',person(d,walk=i*TAU/6,yaw=-135),SP,k)
+for n,d in PEOPLE.items():
+    if n in('ammu','big','small'):continue
+    put(f'p_{n}_sit',person(d,sit=1,yaw=-5),SP,k);put(f'p_{n}_bidle',person(d,yaw=-135),SP,k)
+    for i in range(6):put(f'p_{n}_b{i}',person(d,walk=i*TAU/6,yaw=-135),SP,k)
+put('p_ammu_hold',person(PEOPLE['ammu'],hold=1),SP,k);put('p_ammu_bhold',person(PEOPLE['ammu'],hold=1,yaw=-135),SP,k)
+for i in range(6):put(f'p_ammu_h{i}',person(PEOPLE['ammu'],hold=1,walk=i*TAU/6,yaw=-45),SP,k);put(f'p_ammu_hb{i}',person(PEOPLE['ammu'],hold=1,walk=i*TAU/6,yaw=-135),SP,k)
 for i,c in enumerate(('#c8452e','#2a6a94','#3a7a3c')):put(f'row{i}',person({**PEOPLE['boatman'],'towel':c},sit=1,yaw=-45),110,110/112)
 SE=215;k=SE/122
 for i,t in enumerate((0,.5,1)):put(f'e_t{i}',elephant(trunk=t),SE,k)

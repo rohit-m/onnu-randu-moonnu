@@ -1,6 +1,6 @@
 # Onnu, Randu, Moonnu
 
-Three isometric browser games that teach Malayalam, ten levels each. Plain HTML, CSS and JavaScript with no build step.
+**Ammu's Chaayakkada** is an isometric tea shop game: ten days of brewing, cooking, fetching, delivering and upgrading, for customers who order in Malayalam. Pictures on the orders fade out as you learn each word. Thirty short practice games are included too. Plain HTML, CSS and JavaScript with no build step.
 
 **Play:** https://rohit-m.github.io/onnu-randu-moonnu/
 
@@ -22,10 +22,11 @@ To play locally, open `index.html` in a browser.
 | `art/` | Rendered sprite sheets and seamless ground textures |
 | `tools/art/` | The 3D models and the renderer that makes `art/` |
 | `js/shell.js` | Menus, prompts, hints, stars, saved progress, input |
-| `js/game-ammu.js`, `js/game-teashop.js`, `js/game-boat.js` | The ten levels of each game |
+| `js/kada.js` | The tea shop game: village map, stations, customers, the ten days (`DAYS_`), star targets (`GOALS`) and upgrades (`UPS`) |
+| `js/game-ammu.js`, `js/game-teashop.js`, `js/game-boat.js` | The practice games, ten levels each |
 
 ## Changing the art
-The pictures are 3D models described in Python (`chars.py`, `icons.py`, `props.py`) and rendered to isometric sprites by a small C renderer. It needs gcc, numpy, Pillow and OpenCV.
+The pictures are 3D models described in Python (`chars.py`, `icons.py`, `props.py`, `kada.py`) and rendered to isometric sprites by a small C renderer. It needs gcc, numpy, Pillow and OpenCV.
 
 ```
 cd tools/art

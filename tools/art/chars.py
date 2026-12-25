@@ -1,6 +1,6 @@
 import math
 from sdf import *
-def person(d,walk=None,arms=0,sit=0,mood='happy',yaw=-22,blink=0):
+def person(d,walk=None,arms=0,sit=0,mood='happy',yaw=-22,blink=0,hold=0):
     m=M();sk,hr,top,bot=d['skin'],d['hair'],d['top'],d['bot'];girl=d.get('girl');s=d.get('s',1);kid=d.get('kid');bare=d.get('bare')
     w=math.sin(walk) if walk is not None else 0;bob=abs(math.cos(walk))*.018 if walk is not None else 0
     m.push(yaw=yaw,sc=s);H=.50+(.0 if not sit else -.16) # hip height
@@ -27,10 +27,12 @@ def person(d,walk=None,arms=0,sit=0,mood='happy',yaw=-22,blink=0):
         a=(w if sd<0 else -w)
         sh=(sd*.125,0,.60)
         if arms: el=(sd*.205,.02,.70);ha=(sd*.185,.035,.86)
+        elif hold: el=(sd*.175,.05,.47);ha=(sd*.135,.215,.475)
         elif sit: el=(sd*.165,.04,.49);ha=(sd*.10,.17,.42)
         else: el=(sd*.168,-a*.05+.005,.49);ha=(sd*.170,-a*.12+.035,.385)
         m.seg(sh,el,.040,.034,sk if bare else top,k=.02,**K);m.seg(el,ha,.030,.026,sk,k=.008,**K);m.sph(ha[0],ha[1],ha[2]-(.012 if not arms else -.015),.036,sk,k=.015,**K)
         if girl:m.push(*ha,pitch=0);m.tor(0,0,.045 if not arms else -.045,.031,.008,'#e8b02c',gloss=.6);m.pop()
+    if hold: m.cyl(0,.27,.478,.185,.20,.022,'#b8801c',rd=.008,gloss=.7);m.tor(0,.27,.497,.192,.012,'#d8a030',gloss=.8)
     m.seg((0,0,.62),(0,.005,.70),.036,.036,sk,k=.03,**K)
     if girl:m.tor(0,.012,.645,.062,.008,'#e8b02c',gloss=.6,rt=(0,22,0))
     # head
@@ -118,6 +120,11 @@ PEOPLE=dict(
  teacher=dict(skin='#b57a4e',hair='#1f1416',top='#1f8a90',bot='#0f5a60',style='long',girl=1,specs=1),
  boatman=dict(skin='#84502f',hair='#181012',top='#fff',bot='#f2f2f2',style='short',tash=1,bare=1,towel='#c8452e'),
  big=dict(skin='#965a36',hair='#1a1113',top='#c8452e',bot='#ffffff',style='short',tash=1,s=1.05),
+ unni=dict(skin='#a86a42',hair='#1a1113',top='#4a8ac8',bot='#2a3a5a',style='short',s=.68,kid=1),
+ minu=dict(skin='#b57a4e',hair='#1f1416',top='#f4f0e6',bot='#2a5a94',style='plaits',girl=1,s=.70,kid=1),
+ farmer=dict(skin='#7c4a2a',hair='#181012',top='#b89a5a',bot='#7a8a4a',style='short',tash=1,towel='#e8e0d0'),
+ nurse=dict(skin='#a86a42',hair='#1c1214',top='#f6f6f6',bot='#e8eef2',style='bun',girl=1),
+ mash=dict(skin='#965a36',hair='#cfcacf',top='#e8dcc0',bot='#ffffff',style='short',tash=2,specs=1),
  small=dict(skin='#b57a4e',hair='#1a1113',top='#4a9a4c',bot='#35506e',style='short',s=.5,kid=1))
 if __name__=='__main__':
     im=[]

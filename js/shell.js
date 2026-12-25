@@ -40,14 +40,16 @@ function makeG(gi,li){
   G.st=L.make(G)||{};return G;
 }
 function pips(){const p=$('pips');p.innerHTML='<i></i>';p.firstChild.style.width=Math.min(100,g.n/g.goal*100)+'%';p.setAttribute('aria-label',`${g.n} of ${g.goal}`)}
-function measure(){const a=$('ask').getBoundingClientRect(),b=$('act').getBoundingClientRect(),land=E.H<481;E.inset.t=land?56:Math.max(60,a.height?a.bottom:60);E.inset.b=E.H-(b.height>20?b.top:E.H)+6;$('toast').style.bottom=E.inset.b+10+'px';E.inset.r=land&&a.width?($('ask').firstChild?$('ask').firstChild.offsetWidth+16:0):0}
+function measure(){const a=$('ask').getBoundingClientRect(),b=$('act').getBoundingClientRect(),land=E.H<481;E.inset.t=land?56:Math.max(60,a.height?a.bottom:60);E.inset.b=E.H-(b.height>20?b.top:E.H)+6;$('toast').style.bottom=E.inset.b+10+'px';E.inset.r=land&&a.width&&!(g&&g.st&&g.st.cam)?($('ask').firstChild?$('ask').firstChild.offsetWidth+16:0):0}
 const GI=()=>g?g.gi:0;
 
 /* ---------- playing ---------- */
 function openLevel(gi,li){
   document.body.className='g'+gi;show('play');g=null;$('act').textContent='';$('ask').textContent='';$('toast').classList.remove('on');E.resize();E.parts=[];pointer.down=false;E.flow=0;g=makeG(gi,li);pips();E.snap=true;
-  const L=g.L,p=mk('div','paper');p.append(mk('h2','',L.name),mk('p','',L.how));const w=mk('div','wg'+(L.words.length>8?' many10':''));L.words.forEach(i=>w.append(wcard(i,L.words.length>6?40:56)));p.append(w);
-  const go=mk('button','go','Play');go.id='bPlay';go.onclick=()=>{S.start();S.tap();closeSheet();g.started=true;g.st.start&&g.st.start();$('cv').focus({preventScroll:true})};p.append(go);sheet(p);go.focus({preventScroll:true})}
+  const L=g.L,p=mk('div','paper');const go=mk('button','go',L.intro?'Open the shop':'Play');go.id='bPlay';go.onclick=()=>{S.start();S.tap();closeSheet();g.started=true;g.st.start&&g.st.start();$('cv').focus({preventScroll:true})};
+  $('cash').hidden=!L.intro;$('cash').textContent='₹0';$('ask').className='';if(L.intro){L.intro(p,go);sheet(p);go.focus({preventScroll:true});return}
+  p.append(mk('h2','',L.name),mk('p','',L.how));const w=mk('div','wg'+(L.words.length>8?' many10':''));L.words.forEach(i=>w.append(wcard(i,L.words.length>6?40:56)));p.append(w);
+  p.append(go);sheet(p);go.focus({preventScroll:true})}
 function sheet(p){const s=$('sheet');s.textContent='';s.append(p);s.hidden=false;s.scrollTop=0}
 const closeSheet=()=>{$('sheet').hidden=true};
 function finish(){
@@ -65,9 +67,10 @@ function step(dt){ // one frame of game time
     if(g.toastT>0&&(g.toastT-=dt)<=0)$('toast').classList.remove('on');if(g.hintT>0)g.hintT-=dt}
   E.stepParts(dt)}
 function paint(dt){
-  if(!g)return;const s=g.st;E.fit(typeof s.bounds==='function'?s.bounds():s.bounds||[0,0,8,8],s.h??1.6,dt);E.begin(s.bg||'#79c267');s.ground&&s.ground();s.draw&&s.draw();E.flush();s.overlay&&s.overlay();E.flushOver();E.drawParts();
-  if(g.hintT>0&&s.aim){const a=s.aim();if(a&&a.w){const p=P(...a.w),k=1/E.cam.s,b=Math.abs(Math.sin(E.t*6))*10;c.save();c.translate(p[0],p[1]);c.scale(k,k);c.fillStyle='#b82a50';c.strokeStyle='#fff';c.lineWidth=4;c.beginPath();c.moveTo(0,-8-b);c.lineTo(-18,-32-b);c.lineTo(-7,-32-b);c.lineTo(-7,-54-b);c.lineTo(7,-54-b);c.lineTo(7,-32-b);c.lineTo(18,-32-b);c.closePath();c.stroke();c.fill();c.restore()}}
+  if(!g)return;const s=g.st;if(s.cam)E.follow(...s.cam(),dt);else E.fit(typeof s.bounds==='function'?s.bounds():s.bounds||[0,0,8,8],s.h??1.6,dt);E.begin(s.bg||'#79c267');s.ground&&s.ground();s.draw&&s.draw();E.flush();s.overlay&&s.overlay();E.flushOver();E.drawParts();
+  if((g.hintT>0||g.guide)&&s.aim&&g.started){const a=g.guide&&g.hintT<=0?guideAt(g.guide):s.aim();if(a&&a.w){const p=P(...a.w),k=1/E.cam.s,b=Math.abs(Math.sin(E.t*6))*10;c.save();c.translate(p[0],p[1]);c.scale(k,k);c.fillStyle='#b82a50';c.strokeStyle='#fff';c.lineWidth=4;c.beginPath();c.moveTo(0,-8-b);c.lineTo(-18,-32-b);c.lineTo(-7,-32-b);c.lineTo(-7,-54-b);c.lineTo(7,-54-b);c.lineTo(7,-32-b);c.lineTo(18,-32-b);c.closePath();c.stroke();c.fill();c.restore()}}
 }
+function guideAt(s){const q=E.screen(s.x,s.y,s.z||0);return q[0]>10&&q[0]<E.W-10&&q[1]>E.inset.t&&q[1]<E.H-E.inset.b?{w:[s.x,s.y,(s.z||0)+.5]}:null}
 function hint(){if(!g||!g.started||g.ended||g.hintT>0)return;g.hints++;g.hintT=2.6;S.tap();if(!g.st.hint||!g.st.hint())g.meaning();const a=g.st.aim&&g.st.aim();if(a&&a.b!==undefined&&g.btns[a.b]){const e=g.btns[a.b];e.classList.remove('pulse');void e.offsetWidth;e.classList.add('pulse');setTimeout(()=>e.classList.remove('pulse'),2700)}}
 
 /* ---------- input ---------- */
@@ -92,15 +95,17 @@ function paintStill(s){const r=s.cv.getBoundingClientRect();if(!r.width||r.botto
   c=s.cv.getContext('2d');E.W=r.width;E.H=r.height;E.dpr=d;E.cam={x:0,y:0,s:1};E.inset={t:s.top||10,b:s.bot||0,l:0,r:0};E.snap=true;E.flow=0;s.fn();E.flush();E.flushOver();c=o.c;Object.assign(E,{W:o.W,H:o.H,dpr:o.dpr,cam:o.cam,inset:o.inset,snap:true})}
 function show(id){for(const v of['home','levels','words','play'])$(v).hidden=v!==id;scrollTo(0,0)}
 const total=gm=>gm.levels.reduce((a,_,i)=>a+(SV.stars[gm.id+(i+1)]||0),0);
-function home(){show('home');document.body.className='';const b=$('bands');b.textContent='';stills.length=0;GAMES.forEach((gm,i)=>{const a=mk('a','band g'+i);a.href='#'+gm.id;const k=mk('canvas');const d=mk('div');d.append(mk('h2','',gm.name),mk('p','',gm.tag));const r=mk('div','row');r.style='all:unset;display:flex;gap:14px;align-items:center';const t=total(gm);r.append(mk('span','go',t?'Carry on':'Play'));if(t)r.append(mk('b','',`${t} of 30 stars`));d.append(r);a.append(k,d);b.append(a);still(k,gm.scene);stills[i].bot=innerWidth<761?150:150})}
+function home(){show('home');document.body.className='';const b=$('bands');b.textContent='';stills.length=0;
+  const band=(gm,i,big)=>{const a=mk('a','band g'+i+(big?' hero':''));a.href='#'+gm.id;const k=mk('canvas'),d=mk('div');d.append(mk('h2','',gm.name),mk('p','',gm.tag));const r=mk('div');r.style='display:flex;gap:14px;align-items:center;padding:0;background:none';const t=total(gm);r.append(mk('span',big?'go':'pill',t?'Carry on':big?'Open the shop':'Play'));if(t)r.append(mk('b','',`${t} of 30 stars`));d.append(r);a.append(k,d);still(k,gm.scene);stills.at(-1).bot=big?(innerWidth<761?150:40):110;return a};
+  b.append(band(GAMES[3],3,1),mk('h2','sub','Quick practice games'));GAMES.slice(0,3).forEach((g,i)=>b.append(band(g,i)))}
 function levels(gi){const gm=GAMES[gi],m=$('levels');show('levels');m.className='view g'+gi;document.body.className='g'+gi;m.textContent='';stills.length=0;const h=mk('div','lhead'),k=mk('canvas'),b=mk('a','pill','All games');b.href='#home';const d=mk('div');d.append(mk('h1','',gm.name),mk('p','',gm.tag));h.append(k,b,d);still(k,gm.scene);stills[0].bot=70;stills[0].top=14;
-  const l=mk('div','lgrid');let nx=gm.levels.findIndex((_,i)=>!SV.stars[gm.id+(i+1)]);gm.levels.forEach((L,i)=>{const e=mk('button','lv'+(i===nx?' next':''));const n=mk('span','n');n.append(pic(L.pic,56));const x=mk('span','x');x.append(mk('b','',`${i+1}. ${L.name}`),mk('span','',L.learn));e.append(n,x,stars(SV.stars[gm.id+(i+1)]||0));e.onclick=()=>{S.start();location.hash=`${gm.id}-${i+1}`};l.append(e)});m.append(h,l)}
+  const l=mk('div','lgrid');let nx=gm.levels.findIndex((_,i)=>!SV.stars[gm.id+(i+1)]);gm.levels.forEach((L,i)=>{const e=mk('button','lv'+(i===nx?' next':''));const n=mk('span','n');n.append(pic(L.pic,56));const x=mk('span','x');x.append(mk('b','',`${gm.list?gm.list+' ':''}${i+1}${gm.list?':':'.'} ${L.name}`),mk('span','',L.learn));e.append(n,x,stars(SV.stars[gm.id+(i+1)]||0));e.onclick=()=>{S.start();location.hash=`${gm.id}-${i+1}`};l.append(e)});m.append(h,l)}
 function phrasebook(){const m=$('words');show('words');document.body.className='g0';stills.length=0;m.textContent='';const b=mk('a','pill','All games');b.href='#home';const n=new Set(GAMES.flatMap(x=>x.levels.flatMap(l=>l.words)));const k=[...n].filter(i=>SV.words[i]).length;
-  m.append(b,mk('h1','','Phrasebook'),mk('p','',`You have used ${k} of ${n.size} words and phrases. The dots fill up as you get each one right in a game.`));GAMES.forEach(gm=>gm.levels.forEach(L=>{m.append(mk('h2','',`${gm.name}: ${L.learn.toLowerCase()}`));const w=mk('div','wg');L.words.forEach(i=>w.append(wcard(i,46,true)));m.append(w)}))}
-function route(){save();const h=location.hash.slice(1),[a,b]=h.split('-'),i=GAMES.findIndex(x=>x.id===a);g=null;if(window.speechSynthesis)try{speechSynthesis.cancel()}catch(e){}if(a==='words')phrasebook();else if(i<0)home();else if(+b>=1&&+b<=10)openLevel(i,+b-1);else levels(i)}
+  m.append(b,mk('h1','','Phrasebook'),mk('p','',`You have used ${k} of ${n.size} words and phrases. The dots fill up as you get each one right in a game.`));[GAMES[3],...GAMES.slice(0,3)].forEach(gm=>gm.levels.forEach(L=>{m.append(mk('h2','',`${gm.name}: ${L.learn.toLowerCase()}`));const w=mk('div','wg');L.words.forEach(i=>w.append(wcard(i,46,true)));m.append(w)}))}
+function navigate(){save();const h=location.hash.slice(1),[a,b]=h.split('-'),i=GAMES.findIndex(x=>x.id===a);g=null;if(window.speechSynthesis)try{speechSynthesis.cancel()}catch(e){}if(a==='words')phrasebook();else if(i<0)home();else if(+b>=1&&+b<=10)openLevel(i,+b-1);else levels(i)}
 async function boot(){
   await loadArt(k=>{$('loadbar').style.width=k*100+'%'});$('loading').remove();
-  E.init($('cv'));bindInput();S.on=SV.snd;addEventListener('hashchange',route);addEventListener('resize',()=>{if(g)measure()});route();
+  E.init($('cv'));bindInput();S.on=SV.snd;addEventListener('hashchange',navigate);addEventListener('resize',()=>{if(g)measure()});navigate();
   if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('700 20px "Baloo Chettan 2"','അമ്മ'),document.fonts.load('700 20px "Baloo Chettan 2"','abc')]).then(()=>g&&measure()).catch(()=>{});
   let last=performance.now(),acc=1;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   let slow=0,fr=0;const loop=n=>{requestAnimationFrame(loop);if(E.manual)return;const raw=n-last,dt=Math.min(.05,raw/1000);last=n;if(g&&g.started&&raw<250){slow+=raw;if(++fr>=60){if(slow/fr>26&&(E.cap||2)>1&&E.dpr>1){E.cap=(E.cap||2)-.5;E.resize()}slow=fr=0}}if(document.hidden)return;if(g){step(dt);paint(dt);S.music(GAMES[GI()].root)}else if(stills.length){if(!calm)E.t+=dt;acc+=dt;if(acc>.045){acc=0;stills.forEach(paintStill)}}};requestAnimationFrame(loop)}
