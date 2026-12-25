@@ -50,7 +50,8 @@ TUT.kada=[
   {plan:[['cust','limew'],['monkey']],end:'If the monkey reaches the bananas he takes them all. Chasing him off earns ₹10.'},
   {plan:[['cust','teaS']],end:'When the school bell goes, four children arrive together.'},
   {plan:[['train','vada']],end:'Passengers pay double, but the train leaves after about half a minute.'},
-  {plan:[['cust','paayasam','teaS']],end:'Everything you have learned happens tonight. Good luck!'}];
+  {plan:[['cust','paayasam','teaS']],end:'Everything you have learned happens tonight. Good luck!'},
+  {plan:[['cust','chaaya','vada']],end:'There is no clock. The bar at the top shrinks each time someone leaves hungry, and five is the limit.'}];
 
 /* ---------- running a lesson ---------- */
 const tutKey=(gi,li)=>GAMES[gi].id+(li+1);

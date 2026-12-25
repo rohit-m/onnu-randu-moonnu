@@ -22,7 +22,7 @@ function elephant(o={}){const p=o.gold||o.cloth?(o.cloth==='#1d8a84'?'eT_':'eR_'
 const duck=m=>blit('i_d_'+(m||'happy'));
 const FISH={'#e23b2e':'red','#ffc91f':'yellow','#2f6fe0':'blue','#3fa647':'green','#2a2530':'black','#ff8a3c':'orange'},fishy=k=>blit('i_f_'+FISH[k]);
 const NAMES={g1:'g_4',g2:'g_7',g3:'g_13'};
-function draw(n){if(!n)return;const i=n.indexOf(':'),b=n.slice(i+1);
+function draw(n){if(!n)return;if(n.startsWith('w:')){const a=ATLAS[n.slice(2)];if(!a)return;const k=92/Math.max(a[3],a[4]);return c.drawImage(IMG[a[0]],a[1],a[2],a[3],a[4],-a[3]*k/2,-50-a[4]*k/2,a[3]*k,a[4]*k)}const i=n.indexOf(':'),b=n.slice(i+1);
   if(n[0]==='#'){blit('i_num');txt(n.slice(1),0,-39,n.length>2?40:50,'#fff',800);return}
   if(n[0]==='*')return blit('i_c_'+{...FISH,'#ffffff':'white'}[n.slice(1)]);
   if(i>0){const a=n.slice(0,i);if(a==='p')return person(PEOPLE[b],{});if(a==='f')return fishy(b);if(a==='fs')return blit('i_fs');if(a==='d')return duck(b);if(a==='j')return blit('i_j_'+b)}

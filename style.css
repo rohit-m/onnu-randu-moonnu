@@ -106,3 +106,5 @@ h1,h2,h3,p{margin:0}
 #act button.cue{outline:4px solid #ffd23c;outline-offset:2px}
 .row.acts{align-items:center}
 @media(max-height:480px){#coach{min-height:48px;padding:3px 12px 3px 4px;margin:0}#coach p{font-size:15px}#coach canvas{width:40px!important;height:40px!important}}
+
+.paper h2.ph{margin-top:18px}

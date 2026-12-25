@@ -5,7 +5,7 @@ from sdf import *
 from chars import *
 from icons import I
 from props import P
-import kada
+import kada,decor
 t0=time.time();F={} # name:(img,ox,oy,scale: px per 100-unit box unit or per game px)
 def put(n,m,S,k,**o):i,ox,oy=m.render(S=S,**o);F[n]=(i,ox,oy,k)
 TAU=6.28318

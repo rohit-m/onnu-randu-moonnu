@@ -136,15 +136,19 @@ def parasol(m,c,c2):
     m.seg((0,0,-.5),(0,0,.42),.025,.025,'#d8a020',gloss=.7);m.ell(0,0,.12,.52,.52,.34,c,gloss=.35,zmin=0,tex=7,c2=c2,tf=8);m.sph(0,0,.48,.05,'#d8a020',gloss=.8)
     for i in range(18):a=i*pi/9;m.ell(.52*math.cos(a),.52*math.sin(a),.07,.045,.045,.085,'#f0d078',gloss=.5)
 P['paraR']=(lambda m:parasol(m,'#c8321f','#e8b02c'),0,90.5,{});P['paraY']=(lambda m:parasol(m,'#e8b02c','#b82a50'),0,90.5,{})
-def room(m,w,d,door,win):
-    H=2.7;A,B='#2a7f7a','#ecd6a8';m.box(w/2,d/2,-.10,w/2,d/2,.10,'#a8442e',rd=.01)
+def room(m,w,d,door,win,pal=0):
+    H=2.7;A,B=('#c23a5e','#f6e6c4') if pal else ('#2a7f7a','#ecd6a8');m.box(w/2,d/2,-.10,w/2,d/2,.10,'#a8442e',rd=.01)
     n=.5
     for i in range(int(w)):
-        for j in range(int(d)):m.box(i+.5,j+.5,-.02,.485,.485,.025,'#b04a34' if (i+j)%2 else '#a03e2a',rd=.012,gloss=.25)
+        for j in range(int(d)):
+            if not pal:m.box(i+.5,j+.5,-.02,.485,.485,.025,'#b04a34' if (i+j)%2 else '#a03e2a',rd=.012,gloss=.25);continue
+            q=(i+j)%2;m.box(i+.5,j+.5,-.02,.49,.49,.025,'#efe0bc' if q else '#2f7f8e',rd=.008,gloss=.4);f='#2f7f8e' if q else '#efe0bc'
+            for t in range(4):a=t*pi/2+pi/4;m.ell(i+.5+.17*math.cos(a),j+.5+.17*math.sin(a),.004,.16,.062,.006,f,rt=(math.degrees(a),0,0),gloss=.4)
+            m.ell(i+.5,j+.5,.006,.06,.06,.007,'#c23a5e',gloss=.4)
     for ax in(0,1):
         L=w if ax==0 else d;m.push(yaw=0 if ax==0 else 90,sc=1)
         # wall lies along local x from 0..L; inner face towards +y for ax0; for ax1 inner face is towards -y local
-        s=1 if ax==0 else -1;m.box(L/2,-s*.11,H/2,L/2+.11,.11,H/2,B,rd=.01);m.box(L/2,s*.012,.50,L/2,.02,.50,A,rd=.008);m.box(L/2,s*.02,1.02,L/2,.03,.035,'#c8901e',rd=.01);m.box(L/2,s*.02,.06,L/2,.03,.06,'#1c5a58',rd=.01);m.box(L/2,-s*.10,H+.04,L/2+.16,.17,.06,'#7a4a2c',rd=.02)
+        s=1 if ax==0 else -1;m.box(L/2,-s*.11,H/2,L/2+.11,.11,H/2,B,rd=.01);m.box(L/2,s*.012,.50,L/2,.02,.50,A,rd=.008);m.box(L/2,s*.02,1.02,L/2,.03,.035,'#c8901e',rd=.01);m.box(L/2,s*.02,.06,L/2,.03,.06,'#8a2444' if pal else '#1c5a58',rd=.01);m.box(L/2,-s*.10,H+.04,L/2+.16,.17,.06,'#7a4a2c',rd=.02)
         if ax==0:
             x=win+.85;m.box(x,.0,1.72,.88,.05,.55,'#7a4a2c',rd=.02);m.box(x,.02,1.72,.78,.045,.45,'#a8dce8',gloss=.6);m.ell(x,.03,1.32,.7,.06,.20,'#7cac58',zmin=-.02);m.box(x,.06,1.72,.03,.03,.46,'#7a4a2c');m.box(x,.06,1.72,.78,.03,.025,'#7a4a2c');m.box(x,.12,1.15,.95,.12,.035,'#8a5a34',rd=.02)
             m.box(1.55,.16,1.50,1.12,.17,.035,'#8a5a34',rd=.015,tex=1,c2='#6a4020',tf=1);[m.box(xx,.10,1.40,.03,.10,.09,'#6a4020') for xx in(.7,2.4)]
@@ -156,7 +160,7 @@ def room(m,w,d,door,win):
             m.sph(x-.48,-.12,1.0,.05,'#d8a030',gloss=.8);m.box(1.5,-.01,1.82,.68,.04,.48,'#7a4a2c',rd=.02);m.box(1.5,-.04,1.82,.60,.03,.40,'#2a4038')
             for i in range(4):m.box(1.5-.1*(i%2),-.075,2.05-i*.15,.40-.08*(i%3),.006,.018,'#dce4d4')
         m.pop()
-P['room7']=(lambda m:room(m,7,7,4.4,4),0,90.5,dict(ss=2));P['room86']=(lambda m:room(m,8,7,4.6,4.5),0,90.5,dict(ss=2));P['room8']=(lambda m:room(m,8,8,5.6,5),0,90.5,dict(ss=2))
+P['room7']=(lambda m:room(m,7,7,4.4,4),0,90.5,dict(ss=2));P['room86']=(lambda m:room(m,8,7,4.6,4.5),0,90.5,dict(ss=2));P['room8b']=(lambda m:room(m,8,8,5.6,5,1),0,90.5,dict(ss=2));P['room8']=(lambda m:room(m,8,8,5.6,5),0,90.5,dict(ss=2))
 def table(m,w,d,h,legs=1):
     if legs:
         for x in(.18,w-.18):
@@ -257,7 +261,7 @@ P['sleepx']=(lambda m:sleeper(m,1,-1),0,300,dict(ss=3))
 if __name__=='__main__':
     import sys,time;t=time.time();ims=[]
     for n,(f,g,S,o) in P.items():
-        if n.startswith('boat') and n not in('boat0','boat4','boat7') or n.startswith('mari_') and n!='mari_red' or n in('sleep0','sleep2','hut1','hut2','room86','room8','snake1','snake2','bushy','bushm'):continue
+        if n.startswith('boat') and n not in('boat0','boat4','boat7') or n.startswith('mari_') and n!='mari_red' or n in('sleep0','sleep2','hut1','hut2','room86','room8','room8b','snake1','snake2','bushy','bushm'):continue
         m=M();m.push(yaw=45);f(m);t1=time.time();i,ox,oy=m.render(S=S*.8 if S<200 else S*.7,ground=bool(g),**{'ss':2,**o,'ss':2});ims.append((n,i));dt=time.time()-t1
         if dt>4:print(n,round(dt,1))
     print(time.time()-t);W=2000;C=Image.new('RGB',(W,3600),'#a8b890');x=y=rh=0

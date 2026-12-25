@@ -40,3 +40,7 @@ Progress is saved in the player's own browser. Spoken Malayalam uses the device'
 ## Tutorials
 
 Every level and every shop day has a guided practice round. The lessons are in `js/tutorial.js`: what Grandmother says, how many moves to practise, and whether time waits. The hand follows the level's own `aim()`. Nothing in a lesson affects stars, money or the phrasebook.
+
+## Decorations and the endless day
+
+`DECOR` in `js/kada.js` lists what players can buy to change how the shop looks; each adds 6% to tips. Their models are in `tools/art/decor.py`. Day 11, "Open all hours", has no clock and ends when five customers have left.
