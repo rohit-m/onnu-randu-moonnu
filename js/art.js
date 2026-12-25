@@ -14,11 +14,12 @@ const el=(x,y,rx,ry,col)=>ell(x,y,rx,ry??rx,col);
 
 const PEOPLE={};for(const id of['ammu','amma','achan','chechi','chettan','ammoomma','appooppan','ammini','raju','potter','teacher','boatman','big','small','unni','minu','farmer','nurse','mash'])PEOPLE[id]={id};
 const CROWD=['teacher','raju','chechi','chettan','potter','amma','achan'];
-const step6=w=>((Math.floor(w/TAU*6)%6)+6)%6;
-function person(d,o={}){const n='p_'+d.id+'_',has=f=>ATLAS[n+f];let f='idle';
-  if(o.sit)f=o.arms?'sitarms':o.back?'sitb':o.side?'sitr':'sit';else if(o.hold)f=o.walk?(o.back?'hb':'h')+step6(o.walk):'hold';else if(o.walk)f=(o.back&&has('b0')?'b':'w')+step6(o.walk);else if(o.arms)f='arms';else if(o.mood&&o.mood!=='happy')f=o.mood;else if((E.t+d.id.length*1.3+d.id.charCodeAt(1)*.7)%3.9<.13)f='blink';
-  if(!has(f))f='idle';if(!o.walk){const b=1+Math.sin(E.t*2.3+d.id.charCodeAt(1))*.008;c.save();c.scale(2-b,b);blit(n+f);c.restore()}else blit(n+f)}
-function elephant(o={}){const p=o.gold||o.cloth?(o.cloth==='#1d8a84'?'eT_':'eR_'):'e_',i=step6(o.walk||0);let f=o.walk?(o.back?'b':'w')+i:o.back?'bidle':'t'+clamp(Math.round((o.trunk||0)*2),0,2);if(!ATLAS[p+f])f='t0';const b=o.walk?1:1+Math.sin(E.t*1.9)*.007;c.save();c.scale(1,b);blit(p+f);c.restore()}
+const step8=w=>((Math.floor(w/TAU*8)%8)+8)%8;
+/* dir: heading from 0 (towards the player) to 4 (away), or 0 to 8 for Ammu. The other side is the same picture mirrored */
+function person(d,o={}){const n='p_'+d.id+'_',has=f=>ATLAS[n+f],fine=d.id==='ammu'?2:1,dir=o.dir!==undefined?o.dir:(o.back?3:1)*fine;let f='idle',still=!o.walk;
+  if(o.sit)f=o.arms?'sitarms':o.back?'sitb':o.side?'sitr':'sit';else if(o.walk){const i=step8(o.walk);f=(o.hold?'h':'w')+dir+i;if(!has(f))f='w'+fine+i}else if(o.dir!==undefined&&has('s'+dir))f=(o.hold?'hs':'s')+dir;else if(o.hold)f='hold';else if(o.arms)f='arms';else if(o.mood&&o.mood!=='happy')f=o.mood;else if((E.t+d.id.length*1.3+d.id.charCodeAt(1)*.7)%3.9<.13)f='blink';
+  if(!has(f))f='idle';if(still){const b=1+Math.sin(E.t*2.3+d.id.charCodeAt(1))*.008;c.save();c.scale(2-b,b);blit(n+f);c.restore()}else blit(n+f)}
+function elephant(o={}){const p=o.gold||o.cloth?(o.cloth==='#1d8a84'?'eT_':'eR_'):'e_',i=step8(o.walk||0),dir=o.dir!==undefined?o.dir:o.back?3:1;let f=o.walk?'w'+dir+i:o.back?'bidle':'t'+clamp(Math.round((o.trunk||0)*2),0,2);if(!ATLAS[p+f])f=o.walk?'w1'+i:'t0';const b=o.walk?1:1+Math.sin(E.t*1.9)*.007;c.save();c.scale(1,b);blit(p+f);c.restore()}
 const duck=m=>blit('i_d_'+(m||'happy'));
 const FISH={'#e23b2e':'red','#ffc91f':'yellow','#2f6fe0':'blue','#3fa647':'green','#2a2530':'black','#ff8a3c':'orange'},fishy=k=>blit('i_f_'+FISH[k]);
 const NAMES={g1:'g_4',g2:'g_7',g3:'g_13'};

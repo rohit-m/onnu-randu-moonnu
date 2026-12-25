@@ -61,12 +61,20 @@ const HOUSES=[{id:'ammoomma',w:'to_ammoomma',x:4,y:24,who:'ammoomma'},{id:'schoo
   for(let x=9;x<19;x+=1.6)put(x,6.4,()=>bush(x,6.4,.95));for(const y of[7.5,9.5,11.5])put(9.9,y,()=>bush(9.9,y,.9,'#3f9a48','#ff8fb4'));
 }
 const behind=(x,y)=>(x<SX&&y<SY+8&&x+y<30)||(y<SY&&x<20);
-function route(sx,sy,tx,ty,near=false){ // 8-way walk; ends next to the target when it is solid
+function gridPath(sx,sy,tx,ty,near=false){ // A* over the village squares, eight ways; ends next to the target when it is solid
   let a=Math.floor(sx),b=Math.floor(sy);const gx=Math.floor(tx),gy=Math.floor(ty);if(isSolid(a,b)){let bd=99;for(let x=a-2;x<=a+2;x++)for(let y=b-2;y<=b+2;y++)if(!isSolid(x,y)){const d=dist(x+.5,y+.5,sx,sy);if(d<bd){bd=d;[a,b]=[x,y]}}}
   const s=cellAt(a,b),from=new Int32Array(VW*VH).fill(-1),cost=new Float32Array(VW*VH).fill(1e9),open=[[0,s]];cost[s]=0;let best=s,bh=1e9;
   while(open.length){let m=0;for(let i=1;i<open.length;i++)if(open[i][0]<open[m][0])m=i;const[,u]=open.splice(m,1)[0],x=u%VW,y=u/VW|0,h=dist(x+.5,y+.5,tx,ty);if(h<bh-.01){bh=h;best=u}if((x===gx&&y===gy)||(near&&h<1.15))break;if(from[u]===-2)continue;
     for(let dx=-1;dx<2;dx++)for(let dy=-1;dy<2;dy++){if(!dx&&!dy)continue;const X=x+dx,Y=y+dy;if(isSolid(X,Y)||(dx&&dy&&(isSolid(X,y)||isSolid(x,Y))))continue;const v=cellAt(X,Y),q=cost[u]+(dx&&dy?1.41:1);if(q<cost[v]-.001){cost[v]=q;from[v]=u;open.push([q+dist(X+.5,Y+.5,tx,ty),v])}}}
   const p=[];for(let u=best;u!==s&&u>=0;u=from[u])p.unshift([u%VW+.5,(u/VW|0)+.5]);return p}
+// can someone walk straight from a to b without brushing against anything?
+const clear=(ax,ay,bx,by,r=.3)=>{const dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy)||1,nx=-dy/l*r,ny=dx/l*r,n=Math.ceil(l/.12);for(let i=0;i<=n;i++){const x=ax+dx*i/n,y=ay+dy*i/n;if(isSolid(Math.floor(x),Math.floor(y))||isSolid(Math.floor(x+nx),Math.floor(y+ny))||isSolid(Math.floor(x-nx),Math.floor(y-ny)))return false}return true};
+// A* gives a zigzag of squares; pull it tight like a string so people walk in straight lines and only turn at corners
+function route(sx,sy,tx,ty,near=false){const p=gridPath(sx,sy,tx,ty,near),gx=Math.floor(tx),gy=Math.floor(ty),e=p[p.length-1];
+  if(!near&&!isSolid(gx,gy)&&(e?Math.floor(e[0])===gx&&Math.floor(e[1])===gy:Math.floor(sx)===gx&&Math.floor(sy)===gy)){const q=[gx+clamp(tx-gx,.2,.8),gy+clamp(ty-gy,.2,.8)];if(e)p[p.length-1]=q;else p.push(q)}
+  const out=[];let a=[sx,sy],i=0;while(i<p.length){let j=p.length-1;while(j>i&&!clear(...a,...p[j]))j--;out.push(p[j]);a=p[j];i=j+1}return out}
+// move along a path; spare distance carries on round the corner, and the legs turn over with the ground covered
+const stepPath=(q,d)=>{let m=0;while(d>1e-6&&q.path.length){const[a,b]=q.path[0],dx=a-q.x,dy=b-q.y,l=Math.hypot(dx,dy);if(l<=d){q.x=a;q.y=b;q.path.shift();d-=l;m+=l}else{q.x+=dx/l*d;q.y+=dy/l*d;m+=d;d=0}}if(q.ph!==undefined)q.ph+=m*GAIT;return m};
 const TABLES=[{x:15,y:14},{x:18,y:14},{x:22,y:14},{x:16,y:18},{x:20,y:18}];
 const SEATS=TABLES.flatMap((t,i)=>[{x:t.x-.5,y:t.y+.5,tx:t.x+.5,ty:t.y+.5,i},{x:t.x+.5,y:t.y-.5,tx:t.x+.5,ty:t.y+.5,i}]);
 const BUILTIN=solid.slice(); // furniture is added per day
@@ -86,12 +94,13 @@ const DAYS_=[
   {name:'Open all hours',learn:'How long can you last?',pic:'star',items:['chaaya','pazham','kaappi','vada','limew','dosha','teaS','vellam'],tb:5,len:1e9,endless:1,gap:13,multi:2,stock:1,deliver:1,monkey:1,train:1,who:'raju',words:['nalla','pinnekaanaam','ishtamaano','atheishtam'],story:'No closing time. It starts gently and gets busier and busier. The day ends when five customers have left hungry.'}];
 const GOALS=[[40,70,105],[70,140,210],[60,120,180],[100,190,300],[150,280,430],[150,280,430],[180,340,520],[220,430,700],[240,450,720],[300,600,950],[400,900,1600]];
 const CHATS=[['sukhamaano','sukhamaanu'],['perentha','entepru'],['ariyaamo','kurachuari'],['ethraroopa','pathuroopa'],['naalevarumo','varaam'],['ishtamaano','atheishtam'],['evidepo','kadayilekku'],['sukhamaano','sukhamaanu'],['naalevarumo','varaam'],['ariyaamo','kurachuari'],['ishtamaano','atheishtam']];
+let people=0;
 const FOLK=['raju','teacher','chettan','potter','chechi','achan','amma','farmer','nurse','mash','ammini'];
 
 function makeDay(G,di){
-  const D=DAYS_[di],day=di+1;solid.set(BUILTIN);
+  const D=DAYS_[di],day=di+1;solid.set(BUILTIN);for(const k in trail)delete trail[k];
   const cap=2+lvl('tray'),speed=3.9+lvl('shoes')*.75,wait=(1+lvl('fan')*.28),tips=(lvl('radio')?1.5:1)*(1+charm()*.06),room8=roomArt();let streak=0,auto=null,autoT=6,parrot={t:9,say:null,sayT:0,x:20.6,y:12.9},heard=null;const hens=[0,1,2].map(i=>({x:5+i*1.4,y:14.5+i%2,tx:5+i,ty:15,t:i}));
-  const me={x:16.5,y:12.5,path:[],ph:0},hand=[],stock=D.stock?{...CAP,milk:di===2?4:8}:{milk:99,water:99,banana:99,lime:8},cust=[],puddles=[],ST=[];
+  const me={x:16.5,y:12.5,path:[],ph:0,v:0,idle:9,look:null},hand=[],stock=D.stock?{...CAP,milk:di===2?4:8}:{milk:99,water:99,banana:99,lime:8},cust=[],puddles=[],ST=[];
   let earn=0,clock=0,task=null,busyT=0,busyMax=1,busyFn=null,spawnT=.6,nTick=0,closing=false,monkey=null,mkT=26,dlT=18,puT=9,chat=null,trainT=14,train=null,served=0,lost=0,helper=null,follow=0,reveal=0,dirty=true,rushT=38,chatDone=false,dragT=0,firstAim=di===0?22:0;
   if(D.endless){mkT=80;dlT=50;trainT=110}
   G.goal=1e9;G.hintT=0;let busyWith=null;
@@ -267,12 +276,12 @@ function makeDay(G,di){
       if(auto&&seen(auto.x,auto.y,220))ent(auto.x,auto.y,()=>prop(auto.d>0?'w_d_autoR':'w_d_autoL',auto.x,auto.y+(auto.v>1?Math.sin(E.t*30)*.012:0),{b:.3}));
       if(D.night)for(let i=0;i<5;i++){const x=((E.t*.45+i*6)%34)-2;B.push(()=>{drawE(x,21.2,{gold:1,cloth:i%2?'#1d8a84':'#b82a50',walk:E.t*3+i},100);E.add(x+21.4,()=>now(i%2?'w_paraY':'w_paraR',x,21.2,1.75,.9))})}
       for(const p of puddles)B.push(()=>E.add(-50,()=>{disc(p.x,p.y,0,.5*p.k,'rgba(70,130,170,.55)');disc(p.x-.08,p.y-.08,0,.3*p.k,'rgba(190,230,250,.5)')}));
-      for(const q of cust){if(q.home||q.win!==undefined||!seen(q.x,q.y))continue;const sit=q.st==='wait'||q.st==='eat';ent(q.x,q.y,()=>{const m=facing(q,q.x,q.y);who(q,q.x,q.y,sit?{sit:1,z:.16,shadow:0,mood:0}:{walk:q.ph||.01,flip:m.flip,back:m.back})});
+      for(const q of cust){if(q.home||q.win!==undefined||!seen(q.x,q.y))continue;const sit=q.st==='wait'||q.st==='eat';ent(q.x,q.y,()=>{const m=q.trail||(q.trail='q'+(++people));if(sit)return who(q,q.x,q.y,{sit:1,z:.16,shadow:0,mood:0});const o={walk:q.ph||.01};aimed(o,facing(m,q.x,q.y));who(q,q.x,q.y,o)});
         if(q.st==='eat'||q.order.some(o=>o.done)&&q.st==='wait')q.order.filter(o=>o.done).forEach((o,i)=>B.push(()=>E.bill(()=>draw(word(o.id).pic),q.seat.tx+(q.x-q.seat.tx)*.3+i*.16,q.seat.ty+(q.y-q.seat.ty)*.3-i*.16,.58,30,{shadow:0,fix:1,b:.6+i*.01})))}
-      if(chat&&seen(chat.x,chat.y))ent(chat.x,chat.y,()=>{const m=facing(chat,chat.x,chat.y);who(chat,chat.x,chat.y,chat.walk?{walk:chat.ph,flip:m.flip,back:m.back}:{})});
+      if(chat&&seen(chat.x,chat.y))ent(chat.x,chat.y,()=>{const m=facing(chat.trail||(chat.trail='q'+(++people)),chat.x,chat.y),o={};if(chat.walk){o.walk=chat.ph||.01;aimed(o,m)}who(chat,chat.x,chat.y,o)});
       if(monkey)ent(monkey.x,monkey.y,()=>{E.bill(()=>{draw('monkey');if(monkey.has){c.save();c.translate(18,-40);c.scale(.5,.5);draw('banana');c.restore()}},monkey.x,monkey.y,Math.abs(Math.sin(E.t*9))*.28,48,{flip:monkey.vx<0})});
-      if(helper)ent(helper.x,helper.y,()=>drawE(helper.x,helper.y,{go:1,walk:helper.path.length?helper.ph:0,trunk:helper.st===2?.5:0},88));
-      const mv=me.path.length||me.kb,m=facing('me',me.x,me.y);ent(me.x,me.y,()=>{E.add(me.x+me.y-.4,()=>ring(me.x,me.y,.02,.42,'rgba(255,255,255,.75)',3));const bk=m.back&&mv,o={hold:hand.length>0,walk:mv?me.ph:0,back:bk,flip:m.flip};E.bill(()=>{const it=()=>{const ox=mv?18:10,oy=mv?(bk?-52:-29):-25;hand.forEach((h,i)=>{c.save();const n=hand.length;c.translate(ox+(i-(n-1)/2)*13,oy+(i%2?3:0));c.scale(.27,.27);draw(FPIC[h]||word(h).pic);c.restore()})};if(bk)it();person(PEOPLE.ammu,o);if(!bk&&hand.length)it()},me.x,me.y,0,70,{flip:o.flip&&mv,shadow:.32})});
+      if(helper)ent(helper.x,helper.y,()=>drawE(helper.x,helper.y,{go:1,walk:helper.path.length?helper.ph||.01:0,trunk:helper.st===2?.5:0},88));
+      const mv=me.path.length||me.kb,m=facing('me',me.x,me.y,8,me.look&&me.idle<1.6?headTo(me.look[0]-me.x,me.look[1]-me.y):Math.PI/8);ent(me.x,me.y,()=>{E.add(me.x+me.y-.4,()=>ring(me.x,me.y,.02,.42,'rgba(255,255,255,.75)',3));const k=m.k??1,side=m.s<0?-1:1,rest=!mv&&k===1&&side>0,an=k*Math.PI/8,bk=k>4,o={hold:hand.length>0,walk:mv?me.ph||.01:0,flip:side<0&&!rest};if(!rest)o.dir=k;E.bill(()=>{const it=()=>{const ox=26*Math.sin(an),oy=-39.5+15*Math.cos(an);hand.forEach((h,i)=>{c.save();const n=hand.length;c.translate(ox+(i-(n-1)/2)*13,oy+(i%2?3:0));c.scale(.27,.27);draw(FPIC[h]||word(h).pic);c.restore()})};if(bk)it();person(PEOPLE.ammu,o);if(!bk&&hand.length)it()},me.x,me.y,0,70,{flip:o.flip,shadow:.32})});
       for(const f of A)f();E.flush();now(room8,SX,SY);wallDecor(SX,SY)},
     draw(){for(const f of B)f();gather();{const l=cust.filter(q=>q.st==='wait'&&q.said),N=E.H<481?3:E.W<600?3:6;if(l.length>N+1){const s=l.slice().sort((a,b)=>a.pat-(a.top?.08:0)-b.pat+(b.top?.08:0));s.forEach((q,i)=>q.top=i<N)}else for(const q of l)q.top=1}
       if(parrot.sayT>0&&parrot.say&&lvl('parrot'))saySign(parrot,parrot.x,parrot.y,2);
@@ -290,11 +299,13 @@ function makeDay(G,di){
       // Ammu
       const slow=puddles.some(p=>dist(p.x,p.y,me.x,me.y)<.5*p.k+.1),v=speed*(slow?.45:1);if(slow&&Math.random()<.15){S.noise(.06,.1,900);E.burst(me.x,me.y,.05,['#d6f4ff','#8fd8f0'],3,{v:1,up:2})}
       const[kx,ky]=G.dir();me.kb=0;if(busyT>0){busyT-=dt;if(busyT<=0){const f=busyFn;busyFn=null;f&&f()}}
-      if(kx||ky){me.path=[];task=null;busyT=0;me.kb=1;me.ph+=dt*11;let a=kx/TW*2,b=ky/TH*2,x=a+b,y=b-a,l=Math.hypot(x,y);x=x/l*v*dt;y=y/l*v*dt;const ok=(X,Y)=>!isSolid(Math.floor(X),Math.floor(Y));if(ok(me.x+x+Math.sign(x)*.22,me.y))me.x+=x;if(ok(me.x,me.y+y+Math.sign(y)*.22))me.y+=y}
-      else if(me.path.length){const[a,b]=me.path[0],dx=a-me.x,dy=b-me.y,l=Math.hypot(dx,dy),q=v*dt;me.ph+=dt*11;if(l<=q){me.x=a;me.y=b;me.path.shift()}else{me.x+=dx/l*q;me.y+=dy/l*q}
+      const going=kx||ky||me.path.length,tm=trail.me;let turn=0;if(going&&tm&&tm.a!==undefined){const h=me.path.length&&!(kx||ky)?headTo(me.path[0][0]-me.x,me.path[0][1]-me.y):Math.atan2(kx,ky),q=h-tm.a;turn=Math.abs(Math.atan2(Math.sin(q),Math.cos(q)))} // a sharp turn is made on the spot
+      if(turn>.8)me.v=Math.min(me.v,v*.22);me.v=going?me.v+((turn>.8?v*.22:v)-me.v)*Math.min(1,dt*14):0;me.idle=going||busyT>0?0:me.idle+dt;
+      if(kx||ky){me.path=[];task=null;busyT=0;me.kb=1;me.look=null;me.ph+=me.v*dt*GAIT;let a=kx/TW*2,b=ky/TH*2,x=a+b,y=b-a,l=Math.hypot(x,y);x=x/l*me.v*dt;y=y/l*me.v*dt;const ok=(X,Y)=>!isSolid(Math.floor(X),Math.floor(Y));if(ok(me.x+x+Math.sign(x)*.22,me.y))me.x+=x;if(ok(me.x,me.y+y+Math.sign(y)*.22))me.y+=y}
+      else if(me.path.length){stepPath(me,me.v*dt);
         if(task&&!task.at&&dist(me.x,me.y,task.x,task.y)<reachOf(task)*.8&&task.k!=='house')me.path.length=0}
       if(task&&task.monk&&monkey){task.x=monkey.x;task.y=monkey.y;if((follow-=dt)<0){follow=.3;me.path=route(me.x,me.y,monkey.x,monkey.y,true)}}
-      if(task&&!me.path.length&&busyT<=0){const s=task,[tx,ty]=s.at||[s.x,s.y];task=null;busyWith=s;if(dist(me.x,me.y,tx,ty)<reachOf(s)+.35)use(s)}
+      if(task&&!me.path.length&&busyT<=0){const s=task,[tx,ty]=s.at||[s.x,s.y];task=null;busyWith=s;me.look=[s.x,s.y];me.idle=0;if(dist(me.x,me.y,tx,ty)<reachOf(s)+.35)use(s)}
       if(pointer.down&&dragT>.28){if((follow-=dt)<0){follow=.16;task=null;me.path=route(me.x,me.y,clamp(pointer.x,0,29.9),clamp(pointer.y,2,27.9))}}else if(pointer.down)dragT+=dt;else dragT=0;
       // stations
       for(const s of ST){if(s.k==='make'&&s.st===1&&(s.t-=dt)<=0){s.st=2;S.tone(880,0,.12,.1,'sine');S.tone(1175,.09,.16,.1,'sine')}if(s.k==='pan'&&s.st>0&&s.st<5&&(s.t-=dt)<=0){if(s.st===1){s.st=2;s.t=9;S.tone(700,0,.12,.1)}else if(s.st===3){s.st=4;s.t=10;S.tone(988,0,.14,.1)}else{s.st=5;S.bad();G.toast('A dosa burnt! Tap the pan to clear it.')}}}
@@ -302,7 +313,7 @@ function makeDay(G,di){
       const open=T||(D.endless?lost<5:clock<D.len);if(D.endless&&!T&&lost>=5&&!G.over){closing=true;G.over=true;G.after(1.6,()=>endDay(G,{earn,served,lost,time:clock}))}if(!T&&open&&(spawnT-=dt)<=0){spawnT=enter()?D.gap*rnd(.75,1.25)*(clock<12?.6:1)*(D.endless?Math.max(.45,1-clock/500):1):1.5}
       if(!T&&D.rush&&open&&(rushT-=dt)<=0){rushT=48;let n=0;for(let i=0;i<4;i++)n+=enter({id:i%2?'minu':'unni',kid:1,max:2})?1:0;if(n)G.toast('Here come the children!')}
       for(const q of cust){if(q.said&&q.st==='wait')q.age=(q.age||0)+dt;if(q.sayT>0)q.sayT-=dt;if(q.flash>0)q.flash-=dt;
-        if(q.st==='in'||q.st==='out'){q.ph+=dt*9;const s=2.5*dt;if(q.path.length){const[a,b]=q.path[0],dx=a-q.x,dy=b-q.y,l=Math.hypot(dx,dy);if(l<=s){q.x=a;q.y=b;q.path.shift()}else{q.x+=dx/l*s;q.y+=dy/l*s}}else if(q.st==='out')q.st='gone';else{q.st='wait';q.max=patience(q);q.t0=.4;dirty=true}}
+        if(q.st==='in'||q.st==='out'){if(q.path.length)stepPath(q,(q.pace||(q.pace=rnd(2.2,2.8)))*dt);else if(q.st==='out')q.st='gone';else{q.st='wait';q.max=patience(q);q.t0=.4;dirty=true}}
         else if(q.st==='wait'){if(!q.said&&(q.t0=(q.t0||0)-dt)<=0){q.said=1;q.big=E.H<481?q.order.length<2&&cust.length<4:E.W>900||cust.filter(o=>o.st==='wait'&&!o.home&&o.win===undefined).length<4;speak(q);S.pop();dirty=true}const was=q.pat;if(!T)q.pat-=dt/q.max;if(was>=.35&&q.pat<.35){if(!q.home)talk(q,'vegam');dirty=true;S.tone(520,0,.1,.1,'square')}if(was>=.4&&q.pat<.4)dirty=true;if(q.pat<=0){lost++;streak=0;if(D.endless&&lost<5)G.toast(`${5-lost} more and the day is over.`,2.6);G.miss++;S.bad();dirty=true;if(q.home||q.win!==undefined){q.st='gone'}else{talk(q,'leaving',3);leaveSeat(q)}}}
         else if(q.st==='eat'){if((q.t-=dt)<=0){pay(q);if(Math.random()<.4)talk(q,'pinnekaanaam');leaveSeat(q)}}
         else if(q.st==='done'){if((q.t-=dt)<=0){pay(q,q.win!==undefined?2:1.5);q.st='gone';dirty=true}}}
@@ -310,20 +321,20 @@ function makeDay(G,di){
       if(!T&&D.deliver&&open&&(dlT-=dt)<=0){dlT=rnd(32,42);const f=HOUSES.filter(h=>!cust.some(q=>q.home===h));if(f.length){const h=pickOne(f),q={id:h.who,home:h,x:h.x,y:h.y,st:'wait',order:newOrder(2),pat:1,max:75*wait,said:1,sayT:0};cust.push(q);dirty=true;S.tone(1046,0,.12,.14);S.tone(1046,.16,.12,.14);const w=word(h.w);G.toast(`Delivery ${w.en}: ${w.ro}`,3.2);G.learn(h.w)}}
       if(!T&&D.rain){if((puT-=dt)<=0&&puddles.length<4&&clock>5){puT=rnd(7,11);for(let k=0;k<20;k++){const x=13+Math.floor(rnd(7)),y=10+Math.floor(rnd(6));if(!isSolid(x,y)&&!puddles.some(p=>dist(p.x,p.y,x+.5,y+.5)<1)){const p={x:x+.5,y:y+.5,k:0};puddles.push(p);G.tween(1.2,k=>p.k=k);break}}}}
       if(!T&&D.monkey&&open){if(!monkey&&(mkT-=dt)<=0){monkey={x:29,y:11,st:'come',vx:-1,path:route(29,11,17.5,12.6)};S.tone(900,0,.1,.14,'square',1300);S.tone(900,.16,.1,.14,'square',1300);G.toast('Kurangan! A monkey is after the bananas.',3)}}
-      if(monkey){const s=(monkey.st==='flee'?5:2.3)*dt;if(monkey.st==='flee'&&!monkey.f){monkey.f=1;monkey.path=route(monkey.x,monkey.y,29,11)}if(monkey.path.length){const[a,b]=monkey.path[0],dx=a-monkey.x,dy=b-monkey.y,l=Math.hypot(dx,dy);monkey.vx=dx-dy;if(l<=s){monkey.x=a;monkey.y=b;monkey.path.shift()}else{monkey.x+=dx/l*s;monkey.y+=dy/l*s}}else if(T&&monkey.st==='come'){}else if(monkey.st==='flee'){monkey=null;mkT=rnd(28,40)}else{monkey.st='flee';monkey.has=stock.banana>0;stock.banana=0;S.bad();G.toast('He took the bananas! Fetch more from the garden.',3.5)}}
+      if(monkey){const s=(monkey.st==='flee'?5:2.3)*dt;if(monkey.st==='flee'&&!monkey.f){monkey.f=1;monkey.path=route(monkey.x,monkey.y,29,11)}if(monkey.path.length){const[a,b]=monkey.path[0];monkey.vx=(a-monkey.x)-(b-monkey.y);stepPath(monkey,s)}else if(T&&monkey.st==='come'){}else if(monkey.st==='flee'){monkey=null;mkT=rnd(28,40)}else{monkey.st='flee';monkey.has=stock.banana>0;stock.banana=0;S.bad();G.toast('He took the bananas! Fetch more from the garden.',3.5)}}
       if(D.train){if(!T&&!train&&open&&(trainT-=dt)<=0){train={x:44,st:'in',t:0};const w=word('train');G.toast(`${w.ro}: ${w.en}!`,3);G.learn('train');Speech.say(w.ml);S.tone(330,0,.7,.14,'square');S.tone(392,0,.7,.12,'square')}
         if(train){train.t+=dt;if(train.st==='in'){const k=Math.min(1,train.t/3),e=1-(1-k)*(1-k);train.x=lerp(44,19.5,e);if(k===1){train.st='stop';train.t=0;const n=T?1:2+(Math.random()<.5?1:0);for(let i=0;i<n;i++)cust.push({id:FOLK[(i*3+day+Math.floor(clock))%FOLK.length],win:i,x:winX(i),y:1.5,st:'wait',order:train.order||newOrder(2),pat:1,max:34*wait,said:1,sayT:0});dirty=true}}else if(train.st==='stop'){if((train.t>4&&!cust.some(q=>q.win!==undefined))||(!T&&train.t>34*wait+1)){train.st='out';train.t=0;S.tone(392,0,.5,.12,'square')}}else{train.x-=dt*(1+train.t*5);if(train.x<-24){train=null;trainT=22}}}}
       if(!T&&!chat&&!chatDone&&clock>20&&open){chat={id:D.who==='minu'||D.who==='unni'?'mash':D.who,x:-.5,y:20.5,ph:0,walk:1,t:32,path:route(0,20.5,14.5,17.5)}}
-      if(chat){if(chat.leave&&!chat.out){chat.out=1;chat.walk=1;chat.path=route(chat.x,chat.y,29,20.5)}if(chat.path.length){chat.ph+=dt*9;const[a,b]=chat.path[0],dx=a-chat.x,dy=b-chat.y,l=Math.hypot(dx,dy),s=2.4*dt;if(l<=s){chat.x=a;chat.y=b;chat.path.shift()}else{chat.x+=dx/l*s;chat.y+=dy/l*s}}else{chat.walk=0;if(chat.out)chat=null;else if((chat.t-=dt)<=0){chat.leave=1;chatDone=true}}}
-      if(helper){const h=helper,go=(x,y)=>h.path=route(h.x,h.y,x,y,true);h.ph+=dt*8;if(h.path.length){const[a,b]=h.path[0],dx=a-h.x,dy=b-h.y,l=Math.hypot(dx,dy),s=2.6*dt;if(l<=s){h.x=a;h.y=b;h.path.shift()}else{h.x+=dx/l*s;h.y+=dy/l*s}}else if((h.t-=dt)<=0){if(h.st===0){if(stock.milk<=4||stock.water<=5){h.want=stock.milk*1.2<=stock.water?'milk':'water';h.st=1;h.want==='milk'?go(7.5,12.5):go(22.5,11.5);h.t=1}else h.t=1}else if(h.st===1){h.st=2;go(14,16.5);h.t=.4}else{stock[h.want]=CAP[h.want];E.floater('Full again',13,15,1.6);S.splash();h.st=0;h.t=1.5}}}
+      if(chat){if(chat.leave&&!chat.out){chat.out=1;chat.walk=1;chat.path=route(chat.x,chat.y,29,20.5)}if(chat.path.length)stepPath(chat,2.4*dt);else{chat.walk=0;if(chat.out)chat=null;else if((chat.t-=dt)<=0){chat.leave=1;chatDone=true}}}
+      if(helper){const h=helper,go=(x,y)=>h.path=route(h.x,h.y,x,y,true);if(h.path.length)stepPath(h,2.4*dt);else if((h.t-=dt)<=0){if(h.st===0){if(stock.milk<=4||stock.water<=5){h.want=stock.milk*1.2<=stock.water?'milk':'water';h.st=1;h.want==='milk'?go(7.5,12.5):go(22.5,11.5);h.t=1}else h.t=1}else if(h.st===1){h.st=2;go(14,16.5);h.t=.4}else{stock[h.want]=CAP[h.want];E.floater('Full again',13,15,1.6);S.splash();h.st=0;h.t=1.5}}}
       if(dirty)hud();if(firstAim>0){firstAim-=dt;const b=best();G.guide=b}else G.guide=null;
       if(!open&&!closing){closing=true;const w=word('closed');G.toast(`${w.ro}: ${w.en}. Finish serving the last few.`,3.5);G.learn('closed')}
       if(closing&&!G.over&&(!cust.some(q=>q.st==='wait'||q.st==='in'||q.st==='eat')||clock>D.len+30)){G.over=true;G.after(1,()=>endDay(G,{earn,served,lost}))}},
     press(){dragT=0},
-    tap(p){if(chat&&chat.open)return;const h=pickAt(p.sx,p.sy);S.tap();if(h){goto(h.s)}else{task=null;busyT=0;me.path=route(me.x,me.y,clamp(p.x,0,29.9),clamp(p.y,2,27.9))}},
+    tap(p){if(chat&&chat.open)return;const h=pickAt(p.sx,p.sy);S.tap();if(h){goto(h.s)}else{task=null;busyT=0;me.look=null;me.path=route(me.x,me.y,clamp(p.x,0,29.9),clamp(p.y,2,27.9))}},
     key(k){if(k===' '||k==='Enter'){if(chat&&chat.open)return true;const l=live().map(s=>({s,d:dist(me.x,me.y,...(s.at||[s.x,s.y]))-(s.cust&&units(s.cust).some(o=>hand.includes(o.id))?1:0)-(s.k==='bin'?-1:0)})).filter(o=>o.d<2.3).sort((a,b)=>a.d-b.d)[0];if(l)goto(l.s);return true}},
     hint(){reveal=6;dirty=true;const b=best();G.guide=b;return true},
-    aim(){if(T&&step_&&step_.k==='walk')return{w:[14.5,15.9,0]};if(chat&&chat.open)return{b:G.btns.findIndex(x=>x._b.w===CHATS[di][1])};if(G.hintT<=0&&(task||busyT>0))return null;const s=best();if(!s)return null;const q=E.screen(s.x,s.y,s.z||0),i=E.inset;if(q[0]>20&&q[0]<E.W-20&&q[1]>i.t+30&&q[1]<E.H-i.b-10)return{w:[s.x,s.y,s.z||0]};if(me.path.length>1&&G.hintT<=0)return null;let r=route(me.x,me.y,...(s.at||[s.x,s.y]),!s.at),n=r.slice(0,9).reverse().find(v=>{const a=E.screen(v[0],v[1]);return a[0]>20&&a[0]<E.W-20&&a[1]>i.t&&a[1]<E.H-i.b&&!pickAt(a[0],a[1])});if(!n&&q[0]>8&&q[0]<E.W-8&&q[1]>8&&q[1]<E.H-8)return{w:[s.x,s.y,s.z||0]};n=n||r[Math.min(r.length-1,3)];return n?{w:[n[0],n[1],0]}:null},
+    aim(){if(T&&step_&&step_.k==='walk')return{w:[14.5,15.9,0]};if(chat&&chat.open)return{b:G.btns.findIndex(x=>x._b.w===CHATS[di][1])};if(G.hintT<=0&&(task||busyT>0))return null;const s=best();if(!s)return null;const q=E.screen(s.x,s.y,s.z||0),i=E.inset;if(q[0]>20&&q[0]<E.W-20&&q[1]>i.t+30&&q[1]<E.H-i.b-10)return{w:[s.x,s.y,s.z||0]};if(me.path.length&&G.hintT<=0)return null;let r=gridPath(me.x,me.y,...(s.at||[s.x,s.y]),!s.at),n=r.slice(0,9).reverse().find(v=>{const a=E.screen(v[0],v[1]);return a[0]>20&&a[0]<E.W-20&&a[1]>i.t&&a[1]<E.H-i.b&&!pickAt(a[0],a[1])});if(!n&&q[0]>8&&q[0]<E.W-8&&q[1]>8&&q[1]<E.H-8)return{w:[s.x,s.y,s.z||0]};n=n||r[Math.min(r.length-1,3)];return n?{w:[n[0],n[1],0]}:null},
     coach:T&&coachSay,
     peek:()=>({auto,parrot,solids,spoken,clock,earn,served,lost,hand,stock,cust,me,task})}}
 

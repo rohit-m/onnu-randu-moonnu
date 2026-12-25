@@ -2,19 +2,23 @@ import math
 from sdf import *
 def person(d,walk=None,arms=0,sit=0,mood='happy',yaw=-22,blink=0,hold=0):
     m=M();sk,hr,top,bot=d['skin'],d['hair'],d['top'],d['bot'];girl=d.get('girl');s=d.get('s',1);kid=d.get('kid');bare=d.get('bare')
-    w=math.sin(walk) if walk is not None else 0;bob=abs(math.cos(walk))*.018 if walk is not None else 0
+    w=math.sin(walk) if walk is not None else 0;cw=math.cos(walk) if walk is not None else 0;bob=abs(cw)*.032 if walk is not None else 0;mv=walk is not None
     m.push(yaw=yaw,sc=s);H=.50+(.0 if not sit else -.16) # hip height
     K=dict(gloss=.12);dark=lambda c,f=.72:'#%02x%02x%02x'%tuple(int(int(c[1:3+0] if 0 else c.lstrip('#')[i:i+2],16)*f) for i in(0,2,4))
     long=bot in('#ffffff','#fff7e2','#f4f0e6','#f2f2f2') or girl
     m.push(z=bob+(-.17 if sit else 0))
-    for sd,ph in((-1,w),(1,-w)):
+    for sd,ph,lf in((-1,w,max(0,cw)),(1,-w,max(0,-cw))): # a foot lifts while it swings forward, and stays down while it pushes back
         fx=sd*.066
         if sit: m.seg((fx,.0,.30),(fx*1.25,.21,.29),.06,.05,bot if not girl else bot,k=.03,**K);m.seg((fx*1.25,.22,.27),(fx*1.25,.25,.16),.036,.032,sk,**K);continue
-        fy=ph*.115;fz=max(0,ph if sd<0 else ph)*.035
-        m.seg((fx,0,.30),(fx,fy,.075+fz),.05,.036,sk if long or girl else bot,**K);m.ell(fx,fy+.028,.034+fz,.040,.070,.030,sk if girl else '#4a2f22',**K)
+        fy=ph*(.145 if long else .165)+(.02 if mv else 0);fz=lf*(.055 if long else .075);kn=(fx,fy*.45+(.0 if long else .035+lf*.075),.20+(0 if long else lf*.03)) if mv else None
+        lc=sk if long or girl else bot
+        if mv:m.seg((fx,0,.30),kn,.050,.042,lc,**K);m.seg(kn,(fx,fy,.075+fz),.042,.035,lc,k=.02,**K)
+        else:m.seg((fx,0,.30),(fx,fy,.075+fz),.05,.036,lc,**K)
+        m.ell(fx,fy+.028,.034+fz,.040,.070,.030,sk if girl else '#4a2f22',rt=(0,(-26*lf+(14 if ph>.6 else 0)) if mv else 0,0),**K)
+    if mv:m.push(0,0,.30,pitch=-4 if hold else -7,roll=2.2*w);m.push(0,0,-.30)
     # skirt / mundu
     if not sit:
-        if long: m.cyl(0,0,.095,.158,.108,.33,bot,rd=.03,k=.02,tex=0,**K);m.tor(0,0,.115,.146,.010,d.get('sari') or ('#c9962b' if not kid else '#ffcf3a'),k=.006,gloss=.4)
+        if long: m.cyl(0,.012 if mv else 0,.095,.176 if mv else .158,.108,.33,bot,rd=.03,k=0 if mv else .02,tex=0,**K);m.tor(0,.012 if mv else 0,.115,.164 if mv else .146,.010,d.get('sari') or ('#c9962b' if not kid else '#ffcf3a'),k=.006,gloss=.4)
         else: m.cyl(0,0,.20,.125,.112,.22,bot,rd=.03,k=.03,**K)
     else: m.ell(0,.02,.32,.135,.13,.09,bot,k=.04,**K)
     # torso
@@ -29,7 +33,7 @@ def person(d,walk=None,arms=0,sit=0,mood='happy',yaw=-22,blink=0,hold=0):
         if arms: el=(sd*.205,.02,.70);ha=(sd*.185,.035,.86)
         elif hold: el=(sd*.175,.05,.47);ha=(sd*.135,.215,.475)
         elif sit: el=(sd*.165,.04,.49);ha=(sd*.10,.17,.42)
-        else: el=(sd*.168,-a*.05+.005,.49);ha=(sd*.170,-a*.12+.035,.385)
+        else: el=(sd*.170,-a*(.075 if mv else .05)+.005,.49);ha=(sd*.168,-a*(.165 if mv else .12)+(.06 if mv else .035),.40+(abs(a)*.03 if mv else -.015))
         m.seg(sh,el,.040,.034,sk if bare else top,k=.02,**K);m.seg(el,ha,.030,.026,sk,k=.008,**K);m.sph(ha[0],ha[1],ha[2]-(.012 if not arms else -.015),.036,sk,k=.015,**K)
         if girl:m.push(*ha,pitch=0);m.tor(0,0,.045 if not arms else -.045,.031,.008,'#e8b02c',gloss=.6);m.pop()
     if hold: m.cyl(0,.27,.478,.185,.20,.022,'#b8801c',rd=.008,gloss=.7);m.tor(0,.27,.497,.192,.012,'#d8a030',gloss=.8)
@@ -73,6 +77,7 @@ def person(d,walk=None,arms=0,sit=0,mood='happy',yaw=-22,blink=0,hold=0):
     if mood=='open': m.ell(0,.132,mz-.002,.024,.018,.021,'#5a1a1c')
     elif mood in('sad','cross'): m.tube([(-.028,.128,mz-.012),(0,.146,mz+.014),(.028,.128,mz-.012)],.006,.006,'#6b2320',n=5)
     else: m.tube([(-.034,.126,mz+.012),(0,.148,mz-.018),(.034,.126,mz+.012)],.0065,.0065,'#6b2320',n=6)
+    if mv:m.pop();m.pop()
     m.pop();m.pop();m.pop();return m
 def elephant(walk=None,trunk=0,yaw=-45,gold=0,cloth=None):
     m=M();G='#8f8f9c';G2='#7c7b8a';K=dict(k=.05,gloss=.06);w=walk if walk is not None else 0
@@ -80,7 +85,7 @@ def elephant(walk=None,trunk=0,yaw=-45,gold=0,cloth=None):
     m.push(yaw=yaw)
     b=.01*math.sin(w*2) if walk is not None else 0
     for i,(x,y) in enumerate([(-.125,.17),(.125,.17),(-.125,-.20),(.125,-.20)]):
-        ph=math.sin(w+(0,math.pi,math.pi,0)[i])*(1 if walk is not None else 0);fy=y+ph*.075;fz=max(0,math.cos(w+(0,math.pi,math.pi,0)[i]))*.04*(walk is not None)
+        ph=math.sin(w+(0,math.pi,math.pi,0)[i])*(1 if walk is not None else 0);fy=y+ph*.105;fz=max(0,math.cos(w+(0,math.pi,math.pi,0)[i]))*.055*(walk is not None)
         m.seg((x,y,.34),(x,fy,.075+fz),.098,.080,G2,k=.05,gloss=.05);m.cyl(x,fy,.0+fz,.088,.083,.07,G2,rd=.02,k=.02,gloss=.05)
         for t in(-.045,0,.045):m.ell(x+t,fy+.078-abs(t)*.35,.026+fz,.018,.012,.018,'#e9ddcc',gloss=.3)
     m.ell(0,-.03,.46+b,.225,.335,.235,G,**K);m.ell(0,.10,.50+b,.205,.21,.215,G,**K)

@@ -13,24 +13,29 @@ SP=175
 for n,d in PEOPLE.items():
     k=SP/112
     for f,o in dict(idle={},blink=dict(blink=1),arms=dict(arms=1),sad=dict(mood='sad'),cross=dict(mood='cross'),open=dict(mood='open')).items():put(f'p_{n}_{f}',person(d,**o),SP,k)
-    for i in range(6):put(f'p_{n}_w{i}',person(d,walk=i*TAU/6,yaw=-45),SP,k)
+D8=[i*TAU/8 for i in range(8)]
+walkers=[n for n in PEOPLE if n not in('big','small','ammu')]
+for n in walkers: # five headings, 45 degrees apart; the game mirrors them for the other three
+    for k_ in range(5):
+        for i,w in enumerate(D8):put(f'p_{n}_w{k_}{i}',person(PEOPLE[n],walk=w,yaw=-45*k_),SP,k)
+    put(f'p_{n}_sit',person(PEOPLE[n],sit=1,yaw=-5),SP,k)
+for n in('big','small'):
+    for i,w in enumerate(D8):put(f'p_{n}_w1{i}',person(PEOPLE[n],walk=w,yaw=-45),SP,k)
 d=PEOPLE['ammu']
-put('p_ammu_sit',person(d,sit=1),SP,k);put('p_ammu_sitarms',person(d,sit=1,arms=1),SP,k);put('p_ammu_sitr',person(d,sit=1,yaw=-45),SP,k);put('p_ammu_sitb',person(d,sit=1,yaw=-135),SP,k);put('p_ammu_bidle',person(d,yaw=-135),SP,k)
-for i in range(6):put(f'p_ammu_b{i}',person(d,walk=i*TAU/6,yaw=-135),SP,k)
-for n,d in PEOPLE.items():
-    if n in('ammu','big','small'):continue
-    put(f'p_{n}_sit',person(d,sit=1,yaw=-5),SP,k);put(f'p_{n}_bidle',person(d,yaw=-135),SP,k)
-    for i in range(6):put(f'p_{n}_b{i}',person(d,walk=i*TAU/6,yaw=-135),SP,k)
-put('p_ammu_hold',person(PEOPLE['ammu'],hold=1),SP,k);put('p_ammu_bhold',person(PEOPLE['ammu'],hold=1,yaw=-135),SP,k)
-for i in range(6):put(f'p_ammu_h{i}',person(PEOPLE['ammu'],hold=1,walk=i*TAU/6,yaw=-45),SP,k);put(f'p_ammu_hb{i}',person(PEOPLE['ammu'],hold=1,walk=i*TAU/6,yaw=-135),SP,k)
+put('p_ammu_sit',person(d,sit=1),SP,k);put('p_ammu_sitarms',person(d,sit=1,arms=1),SP,k);put('p_ammu_sitr',person(d,sit=1,yaw=-45),SP,k);put('p_ammu_sitb',person(d,sit=1,yaw=-135),SP,k)
+put('p_ammu_hold',person(d,hold=1),SP,k)
+for k_ in range(9): # Ammu gets sixteen headings, and can stand still in any of them
+    put(f'p_ammu_s{k_}',person(d,yaw=-22.5*k_),SP,k);put(f'p_ammu_hs{k_}',person(d,hold=1,yaw=-22.5*k_),SP,k)
+    for i,w in enumerate(D8):put(f'p_ammu_w{k_}{i}',person(d,walk=w,yaw=-22.5*k_),SP,k);put(f'p_ammu_h{k_}{i}',person(d,hold=1,walk=w,yaw=-22.5*k_),SP,k)
 for i,c in enumerate(('#c8452e','#2a6a94','#3a7a3c')):put(f'row{i}',person({**PEOPLE['boatman'],'towel':c},sit=1,yaw=-45),110,110/112)
 SE=215;k=SE/122
 for i,t in enumerate((0,.5,1)):put(f'e_t{i}',elephant(trunk=t),SE,k)
 put('e_bidle',elephant(yaw=-135),SE,k)
-for i in range(6):put(f'e_w{i}',elephant(walk=i*TAU/6),SE,k);put(f'e_b{i}',elephant(walk=i*TAU/6,yaw=-135),SE,k)
+for k_ in range(5):
+    for i,w in enumerate(D8):put(f'e_w{k_}{i}',elephant(walk=w,yaw=-45*k_),SE,k)
 for q,c in(('R','#b02a50'),('T','#1f7f7a')):
     for i,t in enumerate((0,.5,1)):put(f'e{q}_t{i}',elephant(trunk=t,gold=1,cloth=c),SE,k)
-for i in range(6):put(f'eR_w{i}',elephant(walk=i*TAU/6,gold=1,cloth='#b02a50'),SE,k)
+for i,w in enumerate(D8):put(f'eR_w1{i}',elephant(walk=w,gold=1,cloth='#b02a50'),SE,k);put(f'eT_w1{i}',elephant(walk=w,gold=1,cloth='#1f7f7a'),SE,k)
 print('chars',time.time()-t0,len(F))
 for n,f in I.items():
     if n=='jump':continue

@@ -5,17 +5,24 @@ function meadow(keep,o={}){E.scatter(keep,(x,y,h)=>{const b=isBack(x,y,keep);
   if(b&&h<.042)palm(x+.5,y+.5,.95+h*2,1);else if(b&&h<.085)tree(x+.5,y+.5,.95);else if(h<.2)bush(x+.5,y+.5,.85,'#3f9a48',h<.16?'#ff8fb4':h<.18?'#ffe14d':0);else if(h<.42)grass(x+.5,y+.5);else if(h>.982)rock(x+.5,y+.5,.8)})}
 const G1BG='#79c267';
 const yard=(x0,y0,x1,y1)=>{const l=[];for(let x=x0;x<x1;x++)for(let y=y0;y<y1;y++)l.push([x,y]);return l};
-const trail={}; // which way each friend last moved, so walking looks right from every side
-const facing=(k,x,y)=>{const m=trail[k]||(trail[k]={x,y,back:false,flip:false}),dx=x-m.x,dy=y-m.y;if(Math.abs(dx)+Math.abs(dy)>.002){if(Math.abs(dx)+Math.abs(dy)<1.5){m.back=dx+dy<0;m.flip=dx-dy<0}m.x=x;m.y=y}return m};
-const drawP=(id,x,y,o={},size=66)=>{const m=facing(id,x,y);if(o.walk){o.flip=m.flip;o.back=m.back}E.bill(()=>person(PEOPLE[id],o),x,y,o.z||0,size,o)};
-const drawE=(x,y,o={},size=92)=>{if(o.go){const m=facing('elephant',x,y);o.flip=m.flip;o.back=m.back}E.bill(()=>elephant(o),x,y,o.z||0,size,{shadow:.42,...o})};
+const trail={}; // where everyone last was and which way they are turned. Angle 0 faces the player, positive turns to screen right
+const GAIT=3.9; // walk-cycle radians per tile, so feet stay put on the ground
+const headTo=(dx,dy)=>Math.atan2(dx-dy,dx+dy);
+/* n = how many headings from front to back the sprites have. want = where to look when standing still */
+const facing=(key,x,y,n=4,want)=>{const m=trail[key]||(trail[key]={x,y,t:E.t,mt:-9,s:1}),dx=x-m.x,dy=y-m.y,d=Math.abs(dx)+Math.abs(dy),dt=clamp(E.t-m.t,0,.12);m.t=E.t;
+  if(d>.002){if(d<1.5){m.to=headTo(dx,dy);m.mt=E.t}else m.a=m.to=undefined;m.x=x;m.y=y}else if(want!==undefined&&E.t-m.mt>.05)m.to=want;
+  if(m.to!==undefined){if(m.a===undefined)m.a=m.to;let q=m.to-m.a;q=Math.atan2(Math.sin(q),Math.cos(q));m.a+=clamp(q,-dt*16,dt*16);m.a=Math.atan2(Math.sin(m.a),Math.cos(m.a));const t=Math.abs(m.a)/Math.PI*n;if(m.k===undefined||Math.abs(t-m.k)>.62)m.k=Math.round(t);if(m.k>0&&m.k<n)m.s=m.a<0?-1:1}
+  return m};
+const aimed=(o,m)=>{if(m.k!==undefined&&E.t-m.mt<.4){o.dir=m.k;o.flip=m.s<0}};
+const drawP=(id,x,y,o={},size=66)=>{const m=facing(id,x,y,id==='ammu'?8:4);if(o.walk)aimed(o,m);E.bill(()=>person(PEOPLE[id],o),x,y,o.z||0,size,o)};
+const drawE=(x,y,o={},size=92)=>{if(o.go){const m=facing('elephant',x,y);if(o.walk)aimed(o,m);else if(m.k!==undefined){o.flip=m.s<0;o.back=m.k>2}}E.bill(()=>elephant(o),x,y,o.z||0,size,{shadow:.42,...o})};
 function walker(x,y,w,h,blocked){ // grid walking by tap or keys
   const k=(a,b)=>a+','+b,ok=(a,b)=>a>=0&&b>=0&&a<w&&b<h&&!blocked(a,b);
   return{x,y,path:[],ph:0,flip:false,get moving(){return this.path.length>0},cell(){return[Math.round(this.x),Math.round(this.y)]},
     go(tx,ty){tx=clamp(Math.floor(tx),0,w-1);ty=clamp(Math.floor(ty),0,h-1);const s=this.path[0]||this.cell(),seen={[k(...s)]:null},q=[s];let best=s,bd=1e9;while(q.length){const n=q.shift(),d=Math.abs(n[0]-tx)+Math.abs(n[1]-ty);if(d<bd){bd=d;best=n}if(!d)break;for(const[a,b]of[[1,0],[0,1],[-1,0],[0,-1]]){const m=[n[0]+a,n[1]+b];if(ok(...m)&&!(k(...m)in seen)){seen[k(...m)]=n;q.push(m)}}}
       const p=[];for(let n=best;n&&n!==s;n=seen[k(...n)])p.unshift(n);this.path=this.path[0]?[this.path[0],...p]:p},
     step(dt,d,sp=3.6){if(!this.path.length&&d&&(d[0]||d[1])){const[a,b]=this.cell(),m=d[0]?[a+d[0],b]:[a,b+d[1]];if(ok(...m))this.path=[m]}if(!this.path.length){this.ph=0;return}
-      const[a,b]=this.path[0],dx=a-this.x,dy=b-this.y,l=Math.hypot(dx,dy),q=sp*dt;this.ph+=dt*11;if(Math.abs(dx-dy)>.01)this.flip=dx-dy<0;if(l<=q){this.x=a;this.y=b;this.path.shift()}else{this.x+=dx/l*q;this.y+=dy/l*q}}}}
+      const[a,b]=this.path[0],dx=a-this.x,dy=b-this.y,l=Math.hypot(dx,dy),q=sp*dt;this.ph+=q*GAIT;if(Math.abs(dx-dy)>.01)this.flip=dx-dy<0;if(l<=q){this.x=a;this.y=b;this.path.shift()}else{this.x+=dx/l*q;this.y+=dy/l*q}}}}
 const D4=[[1,0],[0,1],[-1,0],[0,-1]];
 
 const AMMU=[];
