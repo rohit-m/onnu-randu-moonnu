@@ -94,3 +94,15 @@ h1,h2,h3,p{margin:0}
 .ups{display:grid;gap:8px;margin:12px 0 16px}.up{display:flex;align-items:center;gap:12px;text-align:left;border:0;border-radius:16px;background:#fff;box-shadow:0 3px 0 #0002,0 0 0 2px #33172a14;padding:6px 12px 6px 8px;min-height:62px;color:var(--ink)}.up .x{flex:1}.up b{display:block;font-size:18px;font-weight:800;line-height:1.15}.up .x span{font-size:15px;line-height:1.2;display:block}.up .pr{flex:none;font-weight:800;background:#ffd95a;border-radius:10px;padding:3px 10px}.up:disabled{opacity:.55;cursor:default}.up.max{opacity:1}.up.max .pr{background:#cfe8b8}
 @media(max-width:420px){#hud{gap:6px}#hud #bHint{padding:0 10px}}
 @media(max-height:480px){#ask.tix{left:10px;right:auto;width:150px;top:58px;flex-direction:column;gap:5px}.tik{min-height:36px;padding:3px 8px 5px}.tik:nth-child(n+5){display:none}#act.hands{justify-content:flex-end;max-width:none;padding-right:16px}}
+
+/* tutorials */
+#coach{position:absolute;z-index:2;max-width:560px;margin:auto;min-height:62px;display:flex;align-items:center;gap:8px;background:#fff3c9;border-radius:18px;padding:5px 14px 5px 6px;box-shadow:0 4px 0 #0003;pointer-events:none}
+#coach p{flex:1;font-weight:650;font-size:17px;line-height:1.25}#coach canvas{flex:none}
+#tutTag{flex:1;color:#fff;font-size:20px;font-weight:800;text-shadow:0 2px 5px #000a}
+#hand{position:absolute;left:0;top:0;width:52px;height:60px;z-index:2;pointer-events:none;filter:drop-shadow(0 4px 3px #0006)}
+#hand svg{width:100%;height:100%;fill:#fff;stroke:#33172a;stroke-width:3;stroke-linejoin:round;transform-origin:35% 10%;transition:transform .12s}
+#hand::before{content:'';position:absolute;left:-7px;top:-20px;width:48px;height:48px;border-radius:50%;border:4px solid #ffd23c;opacity:0;transform:scale(.4);transition:.18s}
+#hand.dn::before{opacity:1;transform:none}#hand.dn svg{transform:scale(.88)}#hand:not(.dn) svg{transform:translate(5px,7px)}
+#act button.cue{outline:4px solid #ffd23c;outline-offset:2px}
+.row.acts{align-items:center}
+@media(max-height:480px){#coach{min-height:48px;padding:3px 12px 3px 4px;margin:0}#coach p{font-size:15px}#coach canvas{width:40px!important;height:40px!important}}

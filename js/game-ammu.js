@@ -118,7 +118,7 @@ AMMU.push({name:'Heavy lifting',learn:'Things at home',pic:'elephant',goal:6,wor
       tap(p){if(busy)return;const x=Math.floor(p.x),y=Math.floor(p.y),[ex,ey]=xy(e);const k=D4.findIndex(d=>ex+d[0]===x&&ey+d[1]===y);if(k>=0)return mv(k);if(x>=0&&y>=0&&x<N&&y<N)walk(x,y)},
       key(k){const m={ArrowRight:0,d:0,ArrowDown:1,s:1,ArrowLeft:2,a:2,ArrowUp:3,w:3}[k];if(m!==undefined){mv(m);return true}if(k==='r'){reset();return true}},
       hint(){const s=solve(N,e,cr,pad);G.toast(s?ids.map(i=>`${word(i).ro}: ${word(i).en}`).join(', '):'Tap Start again');return true},
-      aim(){if(busy||G.over)return null;const s=solve(N,e,cr,pad);return s?s.length?{b:[2,1,0,3].indexOf(s[0])}:null:{b:4}}}}});
+      tip:()=>ids,aim(){if(busy||G.over)return null;const s=solve(N,e,cr,pad);return s?s.length?{b:[2,1,0,3].indexOf(s[0])}:null:{b:4}}}}});
 
 const OPP={valuthu:'cheruthu',cheruthu:'valuthu',choodu:'thanuppu',thanuppu:'choodu',mukalil:'thaazhe',thaazhe:'mukalil',puthiyathu:'pazhayathu',pazhayathu:'puthiyathu'};
 AMMU.push({name:'Better together',learn:'Opposites',pic:'potnew',goal:8,words:['valuthu','cheruthu','choodu','thanuppu','mukalil','thaazhe','puthiyathu','pazhayathu'],
@@ -136,7 +136,7 @@ AMMU.push({name:'Better together',learn:'Opposites',pic:'potnew',goal:8,words:['
         drawP('ammu',A.x+.5,A.y+.5,{walk:A.moving?A.ph:0,flip:A.flip,z:on(A)?.08:0,arms:gate>0},64);drawE(B.x+.5,B.y+.5,{go:1,walk:B.moving?B.ph:0,flip:B.flip,z:on(B)?.08:0,trunk:gate>0?1:0},86)},
       update(dt){const k=G.keys,f=(a,b,c,d)=>[(k.has(b)?1:0)-(k.has(a)?1:0),(k.has(d)?1:0)-(k.has(c)?1:0)];A.step(dt,f('a','d','w','s'),4.4);B.step(dt,f('ArrowLeft','ArrowRight','ArrowUp','ArrowDown'),4.4);if(gate||G.over)return;const a=on(A),b=on(B);if(a&&b&&a!==b&&!G.dir()[0]&&!G.dir()[1]){const s=a.id+b.id;if(s===tried)return;tried=s;if((a.id===t&&b.id===OPP[t])||(b.id===t&&a.id===OPP[t])){G.learn(OPP[t]);G.good([4.5,2,1],t,{text:`${word(t).en} and ${word(OPP[t]).en}`});G.tween(.6,k=>gate=k,()=>G.after(.7,()=>{gate=0;if(!G.over)ask()}))}else G.bad(a.id===OPP[b.id]?`Those are opposites, but look for ${word(t).ro}`:`${word(a.id).ro} is ${word(a.id).en}, ${word(b.id).ro} is ${word(b.id).en}`)}},
       tap(p){if(gate)return;const h=G.hit(p,[{x:A.x+.5,y:A.y+.5,i:0},{x:B.x+.5,y:B.y+.5,i:1}],34);if(h&&h.i!==act)return swap();const q=G.hit(p,plates.map(q=>({x:q.x+.5,y:q.y+.5,hz:.2,q})),44);S.tap();q?ch[act].go(q.q.x,q.q.y):ch[act].go(p.x,p.y)},
-      aim(){if(gate||G.over||A.moving||B.moving)return null;const me=ch[act],ot=ch[1-act],good=[t,OPP[t]],m=on(me),o=on(ot);if(m&&good.includes(m.id)&&!(o&&o.id===m.id))return{b:0};const free=plates.find(p=>good.includes(p.id)&&!(o&&o.id===p.id));return{w:[free.x+.5,free.y+.5,.2]}}}}});
+      tip:()=>({t,o:OPP[t],who:act?'the elephant':'Ammu'}),aim(){if(gate||G.over||A.moving||B.moving)return null;const me=ch[act],ot=ch[1-act],good=[t,OPP[t]],m=on(me),o=on(ot);if(m&&good.includes(m.id)&&!(o&&o.id===m.id))return{b:0};const free=plates.find(p=>good.includes(p.id)&&!(o&&o.id===p.id));return{w:[free.x+.5,free.y+.5,.2]}}}}});
 
 AMMU.push({name:'Under the baskets',learn:'Animals',pic:'cat',goal:8,words:['poocha','patti','kozhi','pashu','kurangan','kaakka','evide'],
   how:'Watch where the animals hide, keep your eye on the baskets, then find the one you are asked for.',
@@ -151,7 +151,7 @@ AMMU.push({name:'Under the baskets',learn:'Animals',pic:'cat',goal:8,words:['poo
       draw(){for(const b of B){E.bill(()=>draw(W[b.id][3]),b.x,b.y,0,52,{shadow:.3});E.add(b.x+b.y+.3,()=>{const z=b.up;disc(b.x,b.y,0,.55,'rgba(40,20,20,.22)');now('w_basket',b.x,b.y,z)})}
         drawP('ammu',1.2,1.8,{},60);drawE(6.6,1.4,{flip:true,trunk:phase==='show'?.7:0},82);palm(-.4,2.6);bush(.6,6.9,1,'#3f9a48','#ffe14d');bush(7.2,7,1,'#3f9a48','#ff8fb4')},
       tap(p){const b=G.hit(p,B.map(b=>({x:b.x,y:b.y,hz:.4,b})),42);if(b)pick(b.b)},key(k){if(/^[1-5]$/.test(k)){const b=B.slice().sort((a,b)=>a.x-a.y-b.x+b.y)[k-1];b&&pick(b);return true}},
-      aim(){if(phase!=='ask')return null;const b=B.find(b=>b.id===t);return{w:[b.x,b.y,.5]}}}}});
+      tip:()=>({id:t}),aim(){if(phase!=='ask')return null;const b=B.find(b=>b.id===t);return{w:[b.x,b.y,.5]}}}}});
 
 AMMU.push({name:'Run, elephant, run',learn:'Action words',pic:'run',goal:12,words:['chaadoo','kuniyoo','odoo','stop'],
   how:'You are late for the festival. Read what is shouted and do it before you reach the dust cloud: jump, duck, run hard, or stop.',
@@ -212,7 +212,7 @@ AMMU.push({name:'Festival night',learn:'First sentences',pic:'lamp',goal:6,words
       overlay(){E.night('rgba(18,12,64,.5)',[[-.1,-.1,.8,3.4,.8],[-.6,5.8,1,2.2,.9],[5.8,-.6,1,2.2,.9],[6.4,6.4,1,2.2,.9],[3,3,2,3.2+(show_?1.5:0),.75]])},
       tap(p){const l=G.hit(p,L.filter(l=>!l.on).map(l=>{const q=pos(l);return{x:q[0],y:q[1],z:q[2],hz:.55,l}}),58);if(l)pick(l.l)},key(k){if(/^[1-7]$/.test(k)&&L[k-1]){pick(L[k-1]);return true}},
       hint(){if(show_)return true;const w=word(next()[0]);G.toast(`Next: ${w.ro}, ${w.en}`,3);return true},
-      aim(){if(show_||G.over)return null;const n=next()[0],l=L.find(l=>l.id===n&&!l.on);return l&&{w:[...pos(l).slice(0,2),pos(l)[2]+.5]}}}}});
+      tip:()=>({id:next()[0],last:got.length===cur().w.length-1}),aim(){if(show_||G.over)return null;const n=next()[0],l=L.find(l=>l.id===n&&!l.on);return l&&{w:[...pos(l).slice(0,2),pos(l)[2]+.5]}}}}});
 
 GAMES.push({id:'ammu',name:'Ammu and the elephant',tag:'A puzzle walk through a Kerala village for two friends who need each other.',root:294,levels:AMMU,scene(){
   E.fit([0,0,7,7],2.6);E.begin(G1BG);meadow([-1,-1,8,8]);tiles(yard(0,0,7,7),'#d9854f',8);tiles(yard(0,0,7,7).filter(([x,y])=>hash(x,y,5)<.3),'#e0935d');

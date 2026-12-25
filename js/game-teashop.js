@@ -17,7 +17,7 @@ TEA.push({name:'First customers',learn:'Drinks and snacks',pic:'tea',goal:10,wor
     return{...RM(),start:next,ground(){room(7,7)},
       draw(){table(.6,1,4.7,3,.9);for(const o of it)thing(W[o.id][3],o.x,o.y,.92,50,{b:5.6-(o.x+o.y)*.98});drawP('ammini',2.4,.55,{},74);if(cu){cust(cu,82);if(cu.on){const k=cu;E.over.push(()=>{const p=P(k.x,k.y,2.35),q=1/E.cam.s;c.save();c.translate(p[0],p[1]);c.scale(q,q);c.fillStyle='#33172a';rr(-28,-8,56,11,6);c.fillStyle=pat>.35?'#7ed957':'#ff6a50';rr(-26,-6,52*Math.max(.04,pat),7,4);c.restore()})}}if(fly)thing(W[fly.id][3],fly.x,fly.y,fly.z,46,{b:.4});palm(9.8,2.2)},
       update(dt){if(cu&&cu.on&&!fly){pat-=dt/18;if(pat<=0){pat=1;cu.mood='cross';G.bad(`Still waiting! ${word(t).ro} is ${word(t).en}`)}}},
-      tap(p){const o=G.hit(p,it,44);if(o)give(o)},key(k){if(/^[1-6]$/.test(k)){give(it[k-1]);return true}},aim(){if(!cu||!cu.on||fly)return null;const o=it.find(o=>o.id===t);return{w:[o.x,o.y,1.3]}}}}});
+      tap(p){const o=G.hit(p,it,44);if(o)give(o)},key(k){if(/^[1-6]$/.test(k)){give(it[k-1]);return true}},tip:()=>t,aim(){if(!cu||!cu.on||fly)return null;const o=it.find(o=>o.id===t);return{w:[o.x,o.y,1.3]}}}}});
 
 TEA.push({name:'The long pour',learn:'How much',pic:'g2',goal:9,words:['kurachu','pakuthi','niraye','mathi'],
   how:'Hold to pour tea from up high, and let go at the right moment. If the customer says mathi, stop at once.',
@@ -35,7 +35,7 @@ TEA.push({name:'The long pour',learn:'How much',pic:'g2',goal:9,words:['kurachu'
         if(late&&ph==='go')E.sign([word('mathi').ro+'!',word('mathi').ml+'!'],6.1,3.9,2.5,{tail:1,size:19,bg:'#ffe36a'})},
       update(dt){if(on&&ph==='go'){lv+=dt*(.26+G.n*.02);if(Math.random()<.25)S.noise(.08,.05,1500+lv*1800);if(t==='mathi'&&!late&&lv>=stopAt){late=1;Speech.say('മതി');S.pop();G.say('mathi',{lead:'Stop!'})}if(lv>1.08){S.splash();E.burst(3.4,3.4,1.6,['#b8692e','#dca066'],16);done()}}},
       press(){hold(1)},release(){hold(0)},
-      aim(){if(ph!=='go'||G.over)return null;const e=t==='mathi'?late:lv>=(R_[t][0]+R_[t][1])/2;return{b:0,hold:!e}}}}});
+      tip:()=>t,aim(){if(ph!=='go'||G.over)return null;const e=t==='mathi'?late:lv>=(R_[t][0]+R_[t][1])/2;return{b:0,hold:!e}}}}});
 
 TEA.push({name:'Counting coins',learn:'Prices, 1 to 20',pic:'coin',goal:10,words:['n1','n2','n3','n4','n5','n6','n7','n8','n9','n10','n11','n12','n15','n20','roopa'],
   how:'Hear the price, put that many rupees in the dish, then ring the bell. Tap the dish to empty it.',
@@ -78,7 +78,7 @@ TEA.push({name:'Fruit in the air',learn:'Fruit and veg',pic:'mango',goal:14,word
         for(const h of H)E.over.push(()=>{const p=P(...at(h));c.save();c.translate(p[0]+h.s*4,p[1]-22);c.rotate(h.r*h.s);c.beginPath();c.rect(h.s<0?-60:0,-60,60,120);c.clip();c.translate(0,27);c.scale(.58,.58);draw(W[h.id][3]);c.restore()});
         if(trail.length>1)E.over.push(()=>{c.lineCap='round';for(let i=1;i<trail.length;i++){const a=trail[i-1],b=trail[i];c.strokeStyle='#fff';c.lineWidth=i*1.1/E.cam.s;c.beginPath();c.moveTo(...P(a[0],a[1]));c.lineTo(...P(b[0],b[1]));c.stroke()}})},
       update(dt){nx-=dt;since++;if(nx<=0&&!G.over){nx=Math.max(.62,1.05-G.n*.03);const has=F.some(f=>f.id===t),id=!has&&Math.random()<.65?t:pickOne(ids),u=rnd(-2,2);F.push({id,u,z:-.6,vu:-u*rnd(.2,.55),vz:rnd(7.2,8.4),r:rnd(-.5,.5),vr:rnd(-2,2)})}for(const f of[...F,...H]){f.u+=f.vu*dt;f.z+=f.vz*dt;f.vz-=6.8*dt;f.r+=(f.vr||2)*dt}F=F.filter(f=>f.z>-1.2);H=H.filter(f=>f.z>-1.5);if(trail.length&&(!pointer.down||trail.length>9))trail.shift()},
-      press(p){trail=[[p.x,p.y]];sw(p)},drag(p){trail.push([p.x,p.y]);sw(p)},
+      press(p){trail=[[p.x,p.y]];sw(p)},drag(p){trail.push([p.x,p.y]);if(trail.length>10)trail.shift();sw(p)},
       key(k){if(k===' '){const f=F.filter(f=>!f.cut&&f.z>.3).sort((a,b)=>b.z-a.z)[0];if(f){cut(f);F=F.filter(f=>!f.cut)}return true}},
       aim(){const f=F.find(f=>f.id===t&&f.z>.6);if(!f||G.over)return null;const q=at(f);return{w:[q[0],q[1],q[2]+.55]}}}}});
 
@@ -95,7 +95,7 @@ TEA.push({name:'The spice belt',learn:'Spices',pic:'j:turmeric',goal:12,words:['
       update(dt){nx-=dt;const v=.85+G.n*.03;for(const j of J)if(!j.off)j.x+=v*dt;if(nx<=0&&!G.over){nx=2.5/v;J.push({id:deck(),x:0,y:3.1,z:.72})}const out=J.find(j=>j.x>7.2&&!j.off);if(out){J=J.filter(j=>j!==out);G.bad(`Missed one! That was ${word(out.id).ro}, ${word(out.id).en}`)}},
       tap(p){const b=G.hit(p,bins.map(b=>({x:b.x,y:by(b),hz:b.s>0?0:.6,b})),52);if(b)push(b.b)},key(k){if(/^[1-4]$/.test(k)){push(bins[k-1]);return true}},
       hint(){const j=J.find(j=>!j.off);if(j)G.toast(`This jar is ${word(j.id).ro}, ${word(j.id).en}`,3);return true},
-      aim(){for(const j of J){if(j.off)continue;const b=bins.find(b=>b.id===j.id);if(b&&Math.abs(b.x-j.x)<(G.hintT>0?9:.35)&&!b.busy)return{w:[b.x,by(b),b.s>0?0:.6]}}return null}}}});
+      tip:()=>(J.find(j=>!j.off)||{}).id,aim(){for(const j of J){if(j.off)continue;const b=bins.find(b=>b.id===j.id);if(b&&Math.abs(b.x-j.x)<(G.hintT>0?9:.35)&&!b.busy)return{w:[b.x,by(b),b.s>0?0:.6]}}return null}}}});
 
 TEA.push({name:'A feast on a leaf',learn:'Sadya dishes',pic:'payasam',goal:5,words:['choru','saambaar','pappadam','achaar','thoran','paayasam'],
   how:'Grandmother says which dishes to serve, in order. Remember them, then serve them the same way. The list gets longer.',
@@ -110,7 +110,7 @@ TEA.push({name:'A feast on a leaf',learn:'Sadya dishes',pic:'payasam',goal:5,wor
         on.forEach((id,i)=>{const p=slots[i];thing(W[id][3],p[0],p[1],.05,40)});drawP('ammoomma',6.35,3.6,{mood:ph==='say'?'open':'happy',arms:ph==='x'&&i===seq.length,flip:true},86);
       },
       tap(p){const d=G.hit(p,D,46);if(d)serve(d)},key(k){if(/^[1-6]$/.test(k)){serve(D[k-1]);return true}},
-      hint(){if(ph==='go')G.toast(`Next: ${word(seq[i]).ro}, ${word(seq[i]).en}`,3);return true},aim(){if(ph!=='go'||G.over)return null;const d=D.find(d=>d.id===seq[i]);return{w:[d.x,d.y,.85]}}}}});
+      hint(){if(ph==='go')G.toast(`Next: ${word(seq[i]).ro}, ${word(seq[i]).en}`,3);return true},tip:()=>seq[i],aim(){if(ph!=='go'||G.over)return null;const d=D.find(d=>d.id===seq[i]);return{w:[d.x,d.y,.85]}}}}});
 
 TEA.push({name:'Lights out',learn:'Where things are',pic:'key',goal:10,words:['onmesha','undermesha','inpetti','behindpetti','frontpetti','nearvaathil'],
   how:'Power cut! Drag the torch around the shop. When you know the place you are told, tap it to find the lost thing. Mesha is table, petti is box, vaathil is door.',
@@ -141,7 +141,7 @@ TEA.push({name:'Full house',learn:'How people feel',pic:'fan',goal:12,words:['vi
       release(p){if(!held)return;const q=G.hit(p,C.map(q=>({x:q.x,y:q.y,hz:.8,q})),66);if(q)give(held,q.q),sel=null;else if(G.hit(p,[held],50))sel=sel===held?null:held;held=null},
       key(k){if(/^[1-5]$/.test(k)){sel=I[k-1];S.tap();return true}const i={q:0,w:1,e:2,r:3}[k];if(i!==undefined&&sel){give(sel,C[i]);sel=null;return true}},
       hint(){const p=C.find(p=>p.need);if(p)G.toast(`${word(p.need).ro}: ${word(p.need).en}`,3);return true},
-      aim(){const p=C.filter(p=>p.need).sort((a,b)=>a.left-b.left)[0];if(!p||G.over)return null;const o=I.find(o=>o.id===p.need);return{w:[o.x,o.y,.9],drag:[[o.x-.28,o.y-.28],[p.x-.75,p.y-.75]]}}}}});
+      tip:()=>(C.filter(p=>p.need).sort((a,b)=>a.left-b.left)[0]||{}).need,aim(){const p=C.filter(p=>p.need).sort((a,b)=>a.left-b.left)[0];if(!p||G.over)return null;const o=I.find(o=>o.id===p.need);return{w:[o.x,o.y,.9],drag:[[o.x-.28,o.y-.28],[p.x-.75,p.y-.75]]}}}}});
 
 TEA.push({name:'The train is leaving',learn:'Whole orders',pic:'idli',goal:6,words:['chaaya','kaappi','dosha','iddali','vada','panchasaara','oru','n2','n3','venam','venda'],
   how:'The train stops for a moment. Fill the tray with exactly what each passenger orders, check the sugar, then hand it over.',

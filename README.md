@@ -36,3 +36,7 @@ cp out/* ../../art/
 ```
 
 Progress is saved in the player's own browser. Spoken Malayalam uses the device's own `ml-IN` voice if it has one; otherwise the speaker button is hidden.
+
+## Tutorials
+
+Every level and every shop day has a guided practice round. The lessons are in `js/tutorial.js`: what Grandmother says, how many moves to practise, and whether time waits. The hand follows the level's own `aim()`. Nothing in a lesson affects stars, money or the phrasebook.

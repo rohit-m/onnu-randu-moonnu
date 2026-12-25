@@ -20,10 +20,12 @@
 <main id="words" class="view" hidden></main>
 <section id="play" hidden aria-label="Game">
   <canvas id="cv" tabindex="0" aria-label="Game scene. Use the pointer, or the arrow keys, space and number keys."></canvas>
-  <div id="hud"><button id="bBack" aria-label="Leave level"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div id="pips" role="img"></div><b id="cash" hidden>₹0</b><button id="bHint">Show me</button><button id="bSnd" aria-label="Sound"></button></div>
+  <div id="hud"><button id="bBack" aria-label="Leave level"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div id="pips" role="img"></div><b id="tutTag" hidden>Tutorial</b><b id="cash" hidden>₹0</b><button id="bHint">Show me</button><button id="bSnd" aria-label="Sound"></button></div>
   <div id="ask" aria-live="polite"></div>
+  <div id="coach" aria-live="polite" hidden></div>
   <div id="toast" role="status"></div>
   <div id="act"></div>
+  <div id="hand" aria-hidden="true" hidden></div>
   <div id="sheet" hidden></div>
 </section>
 <script src="js/words.js"></script>
@@ -31,6 +33,7 @@
 <script src="art/atlas.js"></script>
 <script src="js/art.js"></script>
 <script src="js/shell.js"></script>
+<script src="js/tutorial.js"></script>
 <script src="js/game-ammu.js"></script>
 <script src="js/game-teashop.js"></script>
 <script src="js/game-boat.js"></script>

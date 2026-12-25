@@ -21,7 +21,7 @@ BOAT.push({name:'Find the beat',learn:'Left, right, both',pic:'both',goal:14,wor
       draw(){hull(X-1.2,4,0,1.7,{w:.45});drawP('ammu',X-.8,4,{fix:1,sit:1,z:.35,shadow:0,b:.2},62);drawE(X-1.75,4,{fix:1,z:.2,shadow:0,b:.1,trunk:go>1?1:.1},74);paddle(X-.75,4,-1,pd[0],-.6);paddle(X-.75,4,1,pd[1],.5);
         for(const b of B){const w=word(b.id);E.add(b.x+3.9,()=>{const z=Math.sin(E.t*3+b.x)*.04;now(b.done?'w_buoyon':'w_buoy',b.x,4,z,1.15)});if(!b.done)E.sign([w.ro,w.ml],b.x,4,.55,{tail:1,size:16.5})}},
       update(dt){const v=(1.9+G.n*.07)*(go>1?1.25:go<1?.7:1);off+=v*dt;bt+=dt;if(bt>.62){bt=0;S.drum(G.bt=!G.bt)}nx-=dt*v;if(nx<=0&&!G.over){nx=3.7;spawn()}for(const b of B)b.x-=v*dt;const m=B.find(b=>!b.done&&b.x<X-1.05);if(m){m.done=1;m.id==='stop'?hit(m,'stop'):(G.bad(`That one said ${word(m.id).ro}, ${word(m.id).en}`))}B=B.filter(b=>b.x>-2)},
-      aim(){const b=B.find(b=>!b.done&&b.x>X-1);if(!b||b.id==='stop'||(b.x>X+.5&&!(G.hintT>0)))return null;return{b:['idathu','randum','valathu'].indexOf(b.id)}}}}});
+      tip:()=>(B.find(b=>!b.done)||{}).id,aim(){const b=B.find(b=>!b.done&&b.x>X-1);if(!b||b.id==='stop'||(b.x>X+.5&&!(G.hintT>0)))return null;return{b:['idathu','randum','valathu'].indexOf(b.id)}}}}});
 
 BOAT.push({name:'Cast the net',learn:'Describing words',pic:'f:#e23b2e',goal:10,words:['a_red','a_yellow','a_blue','a_green','a_black','valiya','cheriya'],
   how:'Tap the water to throw your net. It takes a moment to land, so aim just ahead of the right fish.',
@@ -62,7 +62,7 @@ BOAT.push({name:'Monkey business',learn:'Counting things',pic:'monkey',goal:7,wo
       update(dt){const d=G.dir();if(d[0])tu=clamp(u+d[0]*.6,-2.7,2.7);u+=clamp(tu-u,-5.5*dt,5.5*dt);nx-=dt;if(nx<=0&&!G.over){nx=Math.max(.6,1-G.n*.04);F.push({id:Math.random()<.5?t:pickOne(kinds),u:rnd(-2.6,2.6),z:3.6,vz:0,r:rnd(6),vr:rnd(-3,3)})}
         for(const f of F){f.vz=Math.min(2.7,f.vz+dt*3);f.z-=f.vz*dt;f.r+=f.vr*dt;if(!f.x&&f.z<.6&&f.z>.1&&Math.abs(f.u-u-.12)<.62&&!busy){f.x=1;if(f.id!==t)G.bad(`That was ${word(f.id).ro}, ${word(f.id).en}`);else{got.push(f.id);S.pop();if(got.length>n){G.bad(`Too many! ${word('n'+n).ro} is ${n}.`);got=[]}}}else if(!f.x&&f.z<=0){f.x=1;const q=pos(f.u);S.noise(.12,.1,800);E.burst(q[0],q[1],.05,['#d6f4ff','#8fd8f0'],7,{v:1})}}F=F.filter(f=>!f.x)},
       press(p){this.drag(p)},drag(p){tu=clamp((p.x-p.y)/2-.12,-2.7,2.7)},hover(p){if(!pointer.down)this.drag(p)},
-      aim(){if(busy||G.over)return null;if(got.length===n)return{b:0};const f=F.filter(f=>f.id===t&&!f.x&&f.z>.5).sort((a,b)=>a.z-b.z)[0],bad=F.find(f=>f.id!==t&&f.z<1.7&&Math.abs(f.u-(f?f.u:u)-.0)<.8);let q=f?f.u-.12:u;if(bad)q=clamp(bad.u+(bad.u>0?-1.3:1.3),-2.7,2.7);return{at:[...pos(q+.12),0],w:[...pos(q),1]}}}}});
+      tip:()=>({n,got:got.length}),aim(){if(busy||G.over)return null;if(got.length===n)return{b:0};const f=F.filter(f=>f.id===t&&!f.x&&f.z>.5).sort((a,b)=>a.z-b.z)[0],bad=F.find(f=>f.id!==t&&f.z<1.7&&Math.abs(f.u-(f?f.u:u)-.0)<.8);let q=f?f.u-.12:u;if(bad)q=clamp(bad.u+(bad.u>0?-1.3:1.3),-2.7,2.7);return{at:[...pos(q+.12),0],w:[...pos(q),1]}}}}});
 
 BOAT.push({name:'Turn the canals',learn:'Going to places',pic:'temple',goal:6,words:['veettilekku','kadayilekku','skoolilekku','ambalathilekku','pokaam'],
   how:'Tap the canal pieces to turn them until the water leads from the boat to the right place. Then press pokaam, “let\'s go”.',
@@ -96,7 +96,7 @@ BOAT.push({name:'Floating lanterns',learn:'Times and days',pic:'sunset',goal:7,w
         hull(7.7,7.7,-.785,1.2);drawP('ammu',7.6,7.8,{z:.3,sit:1,shadow:0,b:.3},56)},
       tap(p){const l=G.hit(p,L.filter(l=>!l.gone&&!l.on).map(l=>({x:l.x,y:l.y,hz:.25,l})),40);if(l)open(l.l)},
       hint(){if(op[0]){const w=word(op[0].id);G.toast(`${w.ro} means ${w.en}`,3)}return true},
-      aim(){if(busy||G.over)return null;const l=op[0]?L.find(l=>l!==op[0]&&l.id===op[0].id):L.find(l=>!l.gone);return l&&{w:[l.x,l.y,.25]}}}}});
+      tip:()=>op[0],aim(){if(busy||G.over)return null;const l=op[0]?L.find(l=>l!==op[0]&&l.id===op[0].id):L.find(l=>!l.gone);return l&&{w:[l.x,l.y,.25]}}}}});
 
 BOAT.push({name:'Ducks in a row',learn:'Feelings',pic:'d:happy',goal:10,words:['santhosham','sankadam','deshyam','pedi'],
   how:'Touch a duck and it follows your boat. Look at its face, then lead it to the island named after that feeling. Hold and drag to steer, or use the arrows.',
@@ -112,7 +112,7 @@ BOAT.push({name:'Ducks in a row',learn:'Feelings',pic:'d:happy',goal:10,words:['
         F.forEach((d,i)=>{const h=hist[Math.min(hist.length-1,(i+1)*8)];if(h){const q=h[0]-d.x-(h[1]-d.y);if(Math.abs(q)>.05)d.fl=q<0;d.x=lerp(d.x,h[0],1-Math.exp(-dt*7));d.y=lerp(d.y,h[1],1-Math.exp(-dt*7))}});
         const n=N.find(n=>dist(n.x,n.y,b.x,b.y)<1.35)||null;if(n&&n!==inside&&F.length&&!G.over){const ok=F.filter(d=>d.id===n.id);if(ok.length){ok.forEach(d=>{d.out=1;if(!G.over){n.home.push(d);G.good([n.x,n.y,.5],n.id)}});F=F.filter(d=>!d.out);for(let i=D.length-1;i>=0;i--)if(D[i].out)D.splice(i,1);while(D.length<4&&!G.over)mkd()}else G.bad(`${word(n.id).ro} means ${word(n.id).en}. This duck looks ${m[F[0].id]}.`)}inside=n},
       hint(){const d=F[0]||D[0];G.toast(`${word(d.id).ro}: ${word(d.id).en}`,3);return true},
-      aim(){if(G.over)return null;let q;if(F.length){const n=N.find(n=>n.id===F[0].id);q=[n.x,n.y]}else{const d=D.filter(d=>!d.f).sort((a,c)=>dist(a.x,a.y,b.x,b.y)-dist(c.x,c.y,b.x,b.y))[0];q=[d.x,d.y]}return{w:[q[0],q[1],.4],at:[q[0],q[1],0]}}}}});
+      tip:()=>F[0]&&F[0].id,aim(){if(G.over)return null;let q;if(F.length){const n=N.find(n=>n.id===F[0].id);q=[n.x,n.y]}else{const d=D.filter(d=>!d.f).sort((a,c)=>dist(a.x,a.y,b.x,b.y)-dist(c.x,c.y,b.x,b.y))[0];q=[d.x,d.y]}return{w:[q[0],q[1],.4],at:[q[0],q[1],0]}}}}});
 
 const QA=[['evide2','വീട്ടിൽ','veettil','At home'],['evide2','അമ്പലത്തിൽ','ambalathil','At the temple'],['aaru','എന്റെ അമ്മ','ente amma','My mother'],['aaru','ടീച്ചർ','teacher','The teacher'],['eppol','നാളെ രാവിലെ','naale raavile','Tomorrow morning'],['eppol','ഇന്ന് രാത്രി','innu raathri','Tonight'],['enthu','ഒരു പുസ്തകം','oru pusthakam','A book'],['enthu','ചായ','chaaya','Tea'],['ethra','പത്ത് രൂപ','pathu roopa','Ten rupees'],['ethra','മൂന്ന് തേങ്ങ','moonnu thenga','Three coconuts'],['enthukondu','കാരണം മഴയാണ്','kaaranam mazhayaanu','Because it is raining'],['enthukondu','കാരണം ചൂടാണ്','kaaranam choodaanu','Because it is hot']];
 BOAT.push({name:'The snake boat race',learn:'Question words',pic:'run',goal:12,words:['enthu','evide2','aaru','eppol','ethra','enthukondu'],
@@ -160,7 +160,7 @@ BOAT.push({name:'The last crossing',learn:'Whole sentences',pic:'house',goal:6,w
       update(){if(!busy&&at>=0){me.x=lx(R[at],R[at].on);me.z=.28}},
       tap(p){const i=at+1;if(!R[i])return;const l=R[i].ids.map((_,j)=>({x:lx(R[i],j),y:R[i].y,hz:0,j})),h=G.hit(p,l,58);if(h)hop(i,h.j)},key(k){if(/^[1-3]$/.test(k)){hop(at+1,k-1);return true}},
       hint(){const w=word(HOME[si].w[at+1]||HOME[si].w[at]);G.toast(`Next: ${w.ro}, ${w.en}`,3);return true},
-      aim(){if(busy||G.over||!R[at+1])return null;const r=R[at+1],j=r.ids.indexOf(HOME[si].w[at+1]);return{w:[lx(r,j),r.y,.1]}}}}});
+      tip:()=>HOME[si].w[at+1],aim(){if(busy||G.over||!R[at+1])return null;const r=R[at+1],j=r.ids.indexOf(HOME[si].w[at+1]);return{w:[lx(r,j),r.y,.1]}}}}});
 
 GAMES.push({id:'boat',name:'The long boat home',tag:'Row, fish, race and drift down the backwaters. Every bend is a new kind of trouble.',root:330,levels:BOAT,scene(){
   E.fit([0,0,7.4,7.4],2.2);E.begin(G3BG);lagoon([-1,-1,9,9]);prop('w_isle',1.4,1.4,{s:2.25,b:-4});hut(.3,.3,2.2,1.9);palm(-.4,2.6,1.1);palm(2.9,-.3,1.1);bush(2.9,1.8,.9,'#3f9a48','#ff8fb4');const x=4.7+Math.sin(E.t*.4)*.15,y=4.5;hull(x,y,-.5,2.5,{w:.6,up:.9});drawE(x-.95,y+.5,{z:.25,shadow:0,b:.2,trunk:.6+Math.sin(E.t)*.4,gold:1},96);drawP('ammu',x+.25,y-.1,{z:.33,shadow:0,b:.4,arms:Math.sin(E.t*1.2)>.5},74);drawP('boatman',x+1.3,y-.7,{z:.4,shadow:0,b:.3,flip:1},80);
