@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Onnu, Randu, Moonnu</title>
+<meta name="claude:search" content="Three small isometric browser games that teach Malayalam words and phrases, with ten levels each and a different mechanic in every level. Play as a girl and her elephant, run a tea shop, or steer a backwater boat. Colourful Kerala scenes, touch and keyboard controls, a phrasebook, and stars for progress. A language learning game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#fffdf8">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Chettan+2:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="home" class="view">
+  <header class="top"><h1>Onnu, Randu, Moonnu</h1><p>One, two, three little games that teach you Malayalam.</p><a class="pill" href="#words">Phrasebook</a></header>
+  <div class="bands" id="bands"></div>
+</main>
+<main id="levels" class="view" hidden></main>
+<main id="words" class="view" hidden></main>
+<section id="play" hidden aria-label="Game">
+  <canvas id="cv" tabindex="0" aria-label="Game scene. Use the pointer, or the arrow keys, space and number keys."></canvas>
+  <div id="hud"><button id="bBack" aria-label="Leave level"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div id="pips" role="img"></div><button id="bHint">Show me</button><button id="bSnd" aria-label="Sound"></button></div>
+  <div id="ask" aria-live="polite"></div>
+  <div id="toast" role="status"></div>
+  <div id="act"></div>
+  <div id="sheet" hidden></div>
+</section>
+<script src="js/words.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/game-ammu.js"></script>
+<script src="js/game-teashop.js"></script>
+<script src="js/game-boat.js"></script>
+<script>boot()</script>
+</body>
+</html>

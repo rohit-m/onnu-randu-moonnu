@@ -1,0 +1,85 @@
+// Vocabulary: id: [Malayalam script, how to say it, English, picture]
+// Pictures starting with "p:" are people, everything else is in sprites.js
+const W = {
+  // greetings
+  namaskaram:['നമസ്കാരം','namaskaaram','hello','p:ammini'],
+  sukhamaano:['സുഖമാണോ?','sukhamaano?','how are you?'],
+  sukhamaanu:['സുഖമാണ്','sukhamaanu','I am well'],
+  perentha:['പേരെന്താ?','perenthaa?','what is your name?'],
+  entepru:['എന്റെ പേര് അമ്മു','ente peru Ammu','my name is Ammu','p:ammu'],
+  nanni:['നന്ദി','nanni','thank you'],
+  kshamikkanam:['ക്ഷമിക്കണം','kshamikkanam','sorry'],
+  pinnekaanaam:['പിന്നെ കാണാം','pinne kaanaam','see you later'],
+  // directions
+  left:['ഇടത്തോട്ട്','idathottu','to the left','aleft'],
+  right:['വലത്തോട്ട്','valathottu','to the right','aright'],
+  straight:['നേരെ','nere','straight on','aup'],
+  stop:['നിൽക്കൂ','nilkkoo','stop','stop'],
+  // numbers
+  n1:['ഒന്ന്','onnu','one','#1'], n2:['രണ്ട്','randu','two','#2'], n3:['മൂന്ന്','moonnu','three','#3'],
+  n4:['നാല്','naalu','four','#4'], n5:['അഞ്ച്','anchu','five','#5'], n6:['ആറ്','aaru','six','#6'],
+  n7:['ഏഴ്','ezhu','seven','#7'], n8:['എട്ട്','ettu','eight','#8'], n9:['ഒമ്പത്','ombathu','nine','#9'],
+  n10:['പത്ത്','pathu','ten','#10'], n11:['പതിനൊന്ന്','pathinonnu','eleven','#11'], n12:['പന്ത്രണ്ട്','panthrandu','twelve','#12'],
+  n15:['പതിനഞ്ച്','pathinanchu','fifteen','#15'], n20:['ഇരുപത്','irupathu','twenty','#20'],
+  // colours
+  red:['ചുവപ്പ്','chuvappu','red','*#e23b2e'], yellow:['മഞ്ഞ','manja','yellow','*#ffc91f'], blue:['നീല','neela','blue','*#2f6fe0'],
+  green:['പച്ച','pacha','green','*#3fa647'], white:['വെള്ള','vella','white','*#ffffff'], black:['കറുപ്പ്','karuppu','black','*#2a2530'],
+  // things
+  veedu:['വീട്','veedu','house','house'], vilakku:['വിളക്ക്','vilakku','lamp','lamp'], kuda:['കുട','kuda','umbrella','umbrella'],
+  thaakkol:['താക്കോൽ','thaakkol','key','key'], pusthakam:['പുസ്തകം','pusthakam','book','book'], poovu:['പൂവ്','poovu','flower','flower'],
+  // opposites
+  valuthu:['വലുത്','valuthu','big','p:big'], cheruthu:['ചെറുത്','cheruthu','small','p:small'],
+  choodu:['ചൂട്','choodu','hot','fire'], thanuppu:['തണുപ്പ്','thanuppu','cold','ice'],
+  mukalil:['മുകളിൽ','mukalil','up, above','aup'], thaazhe:['താഴെ','thaazhe','down, below','adown'],
+  puthiyathu:['പുതിയത്','puthiyathu','new','potnew'], pazhayathu:['പഴയത്','pazhayathu','old','potold'],
+  // animals
+  poocha:['പൂച്ച','poocha','cat','cat'], patti:['പട്ടി','patti','dog','dog'], kozhi:['കോഴി','kozhi','chicken','hen'],
+  pashu:['പശു','pashu','cow','cow'], kurangan:['കുരങ്ങൻ','kurangan','monkey','monkey'], kaakka:['കാക്ക','kaakka','crow','crow'],
+  aana:['ആന','aana','elephant','elephant'], evide:['എവിടെ?','evide?','where?'],
+  // verbs
+  chaadoo:['ചാടൂ','chaadoo','jump','jump'], kuniyoo:['കുനിയൂ','kuniyoo','duck down','duckdown'], odoo:['ഓടൂ','odoo','run','run'],
+  // family (and "for ...")
+  amma:['അമ്മ','amma','mother','p:amma'], achan:['അച്ഛൻ','achan','father','p:achan'], chechi:['ചേച്ചി','chechi','older sister','p:chechi'],
+  chettan:['ചേട്ടൻ','chettan','older brother','p:chettan'], ammoomma:['അമ്മൂമ്മ','ammoomma','grandmother','p:ammoomma'],
+  appooppan:['അപ്പൂപ്പൻ','appooppan','grandfather','p:appooppan'],
+  to_amma:['അമ്മയ്ക്ക്','ammaykku','for mother','p:amma'], to_achan:['അച്ഛന്','achanu','for father','p:achan'],
+  to_chechi:['ചേച്ചിക്ക്','chechikku','for older sister','p:chechi'], to_chettan:['ചേട്ടന്','chettanu','for older brother','p:chettan'],
+  to_ammoomma:['അമ്മൂമ്മയ്ക്ക്','ammoommaykku','for grandmother','p:ammoomma'], to_appooppan:['അപ്പൂപ്പന്','appooppanu','for grandfather','p:appooppan'],
+  // building blocks
+  enikku:['എനിക്ക്','enikku','to me / I'], njaan:['ഞാൻ','njaan','I'], ithu:['ഇത്','ithu','this'], ente:['എന്റെ','ente','my'],
+  venam:['വേണം','venam','want'], venda:['വേണ്ട','venda','don\'t want'], ariyaam:['അറിയാം','ariyaam','know'], ishtamaanu:['ഇഷ്ടമാണ്','ishtamaanu','like'],
+  aanu:['ആണ്','aanu','is'], malayalam:['മലയാളം','malayaalam','Malayalam'], naale:['നാളെ','naale','tomorrow'], kaanaam:['കാണാം','kaanaam','see (you)'],
+  innu:['ഇന്ന്','innu','today'], innale:['ഇന്നലെ','innale','yesterday'], veettil:['വീട്ടിൽ','veettil','home'], pokunnu:['പോകുന്നു','pokunnu','going'],
+  snehikkunnu:['സ്നേഹിക്കുന്നു','snehikkunnu','love'], ninne:['നിന്നെ','ninne','you'], varunnu:['വരുന്നു','varunnu','coming'], mazha2:['മഴ','mazha','rain','rain'],
+  // tea shop
+  chaaya:['ചായ','chaaya','tea','tea'], kaappi:['കാപ്പി','kaappi','coffee','coffee'], vellam:['വെള്ളം','vellam','water','water'],
+  paal:['പാൽ','paal','milk','milk'], pazham:['പഴം','pazham','banana','banana'], vada:['വട','vada','savoury doughnut','vada'], oru:['ഒരു','oru','one, a'],
+  kurachu:['കുറച്ച്','kurachu','a little','g1'], pakuthi:['പകുതി','pakuthi','half','g2'], niraye:['നിറയെ','niraye','full','g3'], mathi:['മതി','mathi','enough','stop'],
+  roopa:['രൂപ','roopa','rupees','coin'],
+  ozhikkoo:['ഒഴിക്കൂ','ozhikkoo','pour','ladle'], parathoo:['പരത്തൂ','parathoo','spread','spread'], marikkoo:['മറിക്കൂ','marikkoo','flip','spatula'], edukkoo:['എടുക്കൂ','edukkoo','take','plate'],
+  maanga:['മാങ്ങ','maanga','mango','mango'], thenga:['തേങ്ങ','thenga','coconut','coconut'], naaranga:['നാരങ്ങ','naaranga','lime','lime'],
+  thakkaali:['തക്കാളി','thakkaali','tomato','tomato'], thannimathan:['തണ്ണിമത്തൻ','thannimathan','watermelon','melon'], kaithachakka:['കൈതച്ചക്ക','kaithachakka','pineapple','pineapple'],
+  kurumulaku:['കുരുമുളക്','kurumulaku','black pepper','j:pepper'], elakka:['ഏലക്ക','elakka','cardamom','j:cardamom'], manjal:['മഞ്ഞൾ','manjal','turmeric','j:turmeric'],
+  karuvappatta:['കറുവപ്പട്ട','karuvappatta','cinnamon','j:cinnamon'], uppu:['ഉപ്പ്','uppu','salt','j:salt'], mulaku:['മുളക്','mulaku','chilli','j:chilli'], panchasaara:['പഞ്ചസാര','panchasaara','sugar','sugar'],
+  choru:['ചോറ്','choru','rice','rice'], saambaar:['സാമ്പാർ','saambaar','sambar (lentil stew)','sambar'], pappadam:['പപ്പടം','pappadam','poppadom','pappadam'],
+  achaar:['അച്ചാർ','achaar','pickle','pickle'], thoran:['തോരൻ','thoran','coconut stir-fry','thoran'], paayasam:['പായസം','paayasam','sweet pudding','payasam'],
+  onmesha:['മേശയുടെ മുകളിൽ','meshayude mukalil','on the table'], undermesha:['മേശയുടെ താഴെ','meshayude thaazhe','under the table'],
+  inpetti:['പെട്ടിയുടെ അകത്ത്','pettiyude akathu','inside the box'], behindpetti:['പെട്ടിയുടെ പുറകിൽ','pettiyude purakil','behind the box'],
+  frontpetti:['പെട്ടിയുടെ മുന്നിൽ','pettiyude munnil','in front of the box'], nearvaathil:['വാതിലിന്റെ അടുത്ത്','vaathilinte aduthu','near the door'],
+  vishakkunnu:['വിശക്കുന്നു','vishakkunnu','I\'m hungry','rice'], daahikkunnu:['ദാഹിക്കുന്നു','daahikkunnu','I\'m thirsty','water'],
+  choodaanu:['ചൂടാണ്','choodaanu','it\'s hot','fan'], thanukkunnu:['തണുക്കുന്നു','thanukkunnu','I\'m cold','blanket'], ksheenamaanu:['ക്ഷീണമാണ്','ksheenamaanu','I\'m tired','stool'],
+  dosha:['ദോശ','dosha','dosa','dosa'], iddali:['ഇഡ്ഡലി','iddali','idli','idli'],
+  // river
+  idathu:['ഇടത്','idathu','left','aleft'], valathu:['വലത്','valathu','right','aright'], randum:['രണ്ടും','randum','both','both'],
+  a_red:['ചുവന്ന മീൻ','chuvanna meen','red fish','f:#e23b2e'], a_yellow:['മഞ്ഞ മീൻ','manja meen','yellow fish','f:#ffc91f'], a_blue:['നീല മീൻ','neela meen','blue fish','f:#2f6fe0'],
+  a_green:['പച്ച മീൻ','pacha meen','green fish','f:#3fa647'], a_black:['കറുത്ത മീൻ','karutha meen','black fish','f:#2a2530'],
+  valiya:['വലിയ മീൻ','valiya meen','big fish','f:#ff8a3c'], cheriya:['ചെറിയ മീൻ','cheriya meen','small fish','fs:#ff8a3c'], meen:['മീൻ','meen','fish','f:#ff8a3c'],
+  sooryan:['സൂര്യൻ','sooryan','sun','sun'], chandran:['ചന്ദ്രൻ','chandran','moon','moon'], nakshathram:['നക്ഷത്രം','nakshathram','star','star'],
+  megham:['മേഘം','megham','cloud','cloud'], mazha:['മഴ','mazha','rain','rain'], mala:['മല','mala','mountain','mountain'], maram:['മരം','maram','tree','tree'],
+  veettilekku:['വീട്ടിലേക്ക്','veettilekku','to the house','house'], kadayilekku:['കടയിലേക്ക്','kadayilekku','to the shop','shop'],
+  skoolilekku:['സ്കൂളിലേക്ക്','skoolilekku','to the school','school'], ambalathilekku:['അമ്പലത്തിലേക്ക്','ambalathilekku','to the temple','temple'], pokaam:['പോകാം','pokaam','let\'s go'],
+  raavile:['രാവിലെ','raavile','morning','sunrise'], ucha:['ഉച്ച','ucha','noon','sun'], vaikunneram:['വൈകുന്നേരം','vaikunneram','evening','sunset'], raathri:['രാത്രി','raathri','night','moon'],
+  santhosham:['സന്തോഷം','santhosham','happy','d:happy'], sankadam:['സങ്കടം','sankadam','sad','d:sad'], deshyam:['ദേഷ്യം','deshyam','angry','d:angry'], pedi:['പേടി','pedi','scared','d:scared'],
+  enthu:['എന്ത്','enthu','what'], evide2:['എവിടെ','evide','where'], aaru:['ആര്','aaru','who'], eppol:['എപ്പോൾ','eppol','when'], ethra:['എത്ര','ethra','how many'], enthukondu:['എന്തുകൊണ്ട്','enthukondu','why'],
+  thala:['തല','thala','head'], kannu:['കണ്ണ്','kannu','eye'], mookku:['മൂക്ക്','mookku','nose'], vaaya:['വായ','vaaya','mouth'], chevi:['ചെവി','chevi','ear'], kai:['കൈ','kai','hand, arm'], kaal:['കാൽ','kaal','leg, foot'], vayaru:['വയറ്','vayaru','tummy'],
+};
