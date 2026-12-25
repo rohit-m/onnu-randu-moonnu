@@ -18,8 +18,20 @@ To play locally, open `index.html` in a browser.
 | --- | --- |
 | `js/words.js` | Every word: script, pronunciation, English, picture. Fix or add vocabulary here. |
 | `js/engine.js` | Isometric drawing, camera, effects, sound, speech |
-| `js/sprites.js` | All the artwork, drawn in code |
+| `js/art.js` | Loads the sprite sheets and picks the right picture for each word, person and animal |
+| `art/` | Rendered sprite sheets and seamless ground textures |
+| `tools/art/` | The 3D models and the renderer that makes `art/` |
 | `js/shell.js` | Menus, prompts, hints, stars, saved progress, input |
 | `js/game-ammu.js`, `js/game-teashop.js`, `js/game-boat.js` | The ten levels of each game |
+
+## Changing the art
+The pictures are 3D models described in Python (`chars.py`, `icons.py`, `props.py`) and rendered to isometric sprites by a small C renderer. It needs gcc, numpy, Pillow and OpenCV.
+
+```
+cd tools/art
+gcc -O3 -march=native -ffast-math -fopenmp -shared -fPIC -o r.so r.c -lm
+python3 tex.py && python3 build.py   # about 4 minutes, writes out/
+cp out/* ../../art/
+```
 
 Progress is saved in the player's own browser. Spoken Malayalam uses the device's own `ml-IN` voice if it has one; otherwise the speaker button is hidden.
